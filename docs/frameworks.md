@@ -74,7 +74,15 @@ const token = ref("");
 
 ## WordPress
 
-Copy `wordpress/sentinel-verify` from the [public repository](https://github.com/deafbi/sentinel-captcha) into `wp-content/plugins` and activate it. It protects sign-in, registration, lost-password and comment forms. Add it to other forms with `[sentinel action="contact"]`, and check the token in that form's handler with `sentinel_verify_check( 'contact' )`.
+No code needed.
+
+1. [Download the plugin](https://sentinelcaptcha.com/sentinel-wordpress.zip).
+2. In WordPress open **Plugins** → **Add New** → **Upload Plugin**, choose the file, then **Install Now** and **Activate**.
+3. Open **Settings** → **Sentinel** and paste your site key and secret from the **Install** page of your dashboard. Save.
+
+It protects sign-in, registration, lost-password and comment forms, and every **Contact Form 7** form. Open your contact page in a private window and send yourself a message to try it.
+
+Other form plugins, such as WPForms, Gravity Forms and Elementor Forms, aren't checked yet. `[sentinel action="contact"]` shows the slider in any form, but only protects it if that form's handler also calls `sentinel_verify_check( 'contact' )`.
 
 Keep the secret out of the database by defining it in `wp-config.php`:
 
@@ -84,3 +92,7 @@ define( 'SENTINEL_SECRET', 'ss_…' );
 ```
 
 If you lock yourself out of sign-in, rename the plugin's folder to turn it off.
+
+## Wix, Squarespace, GoDaddy and Shopify
+
+These builders handle their own forms and give you no place to check the result, so Sentinel can't protect those forms. A slider without that check would only be decoration. It works on them only for a form that sends to a server or function of your own.

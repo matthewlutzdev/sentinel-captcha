@@ -10,7 +10,7 @@
 
 <p align="center"><img src="images/slide.gif" width="460" alt="The slider: the circle is dragged to the right, the track turns green and says Verified."></p>
 
-The visitor slides once. Your server checks the result with one request. It's free, and you don't need an email address to sign up.
+The visitor slides once. Your server checks the result with one request. It's free to start.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="images/stats-dark.png">

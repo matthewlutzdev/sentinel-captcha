@@ -1,8 +1,8 @@
 <?php
 /**
  * Plugin Name: Sentinel Verify
- * Description: Protects WordPress comment, login, registration and lost-password forms with Sentinel. Shortcode: [sentinel action="contact"].
- * Version: 0.1.0
+ * Description: Protects WordPress comment, login, registration, lost-password and Contact Form 7 forms with Sentinel. Shortcode: [sentinel action="contact"].
+ * Version: 0.2.0
  * Requires at least: 6.0
  * Requires PHP: 7.4
  * License: MIT
@@ -63,6 +63,24 @@ add_filter( 'preprocess_comment', function ( $c ) {
 	if ( is_wp_error( $ok ) ) { wp_die( esc_html( $ok->get_error_message() ), '', array( 'response' => 403, 'back_link' => true ) ); }
 	return $c;
 } );
+
+// Contact Form 7: the slider goes above the send button, and the message is held back unless the check passes.
+add_filter( 'wpcf7_form_elements', function ( $html ) {
+	$w = sentinel_verify_widget( 'wp-contact' );
+	if ( '' === $w || false !== strpos( $html, 'class="sentinel"' ) ) { return $html; }
+	// A token works once. After anything but a missing field, the next try needs a new one.
+	wp_add_inline_script( 'sentinel-widget', "document.addEventListener('wpcf7submit',function(e){if(/^(validation_failed|acceptance_missing)$/.test(e.detail.status))return;var s=e.target.querySelector('.sentinel');if(s&&window.sentinel)window.sentinel.reset(s.dataset.sentinelId)})" );
+	$at = preg_match( '/(<p>\s*)?<(input|button)[^>]*wpcf7-submit/', $html, $m, PREG_OFFSET_CAPTURE ) ? $m[0][1] : strlen( $html );
+	return substr( $html, 0, $at ) . $w . substr( $html, $at );
+} );
+add_filter( 'wpcf7_spam', function ( $spam, $submission = null ) {
+	if ( $spam ) { return $spam; }
+	$ok = sentinel_verify_check( 'wp-contact' );
+	if ( ! is_wp_error( $ok ) ) { return false; }
+	if ( $submission && method_exists( $submission, 'add_spam_log' ) ) { $submission->add_spam_log( array( 'agent' => 'sentinel', 'reason' => 'The Sentinel check was missing or did not pass.' ) ); }
+	return true;
+}, 9, 2 );
+add_filter( 'wpcf7_display_message', function ( $message, $status ) { return 'spam' === $status && sentinel_verify_ready() ? __( 'Please slide to verify, then send again.', 'sentinel-verify' ) : $message; }, 10, 2 );
 
 add_action( 'admin_menu', function () { add_options_page( 'Sentinel', 'Sentinel', 'manage_options', 'sentinel-verify', 'sentinel_verify_page' ); } );
 add_action( 'admin_init', function () {
