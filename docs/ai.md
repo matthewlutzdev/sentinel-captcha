@@ -1,0 +1,16 @@
+# Add it with your AI
+
+Use Claude, ChatGPT, Cursor, Copilot or another assistant that can edit your project? Give it one prompt and it can put both pieces in place.
+
+1. Open **Install** in the [console](https://sentinelcaptcha.com/dashboard/install) and press **Copy the prompt**. Your own site key is already in it.
+2. Paste it to your assistant, with your project open.
+3. Put your secret in your server's settings yourself, as `SENTINEL_SECRET`. **Never paste the secret into a chat.** The prompt tells the assistant not to ask for it.
+4. Slide on your own page. **Install** shows whether your server checked the result.
+
+Read what your assistant changed before you publish it. The usual mistake is leaving out the server check, and without that the slider protects nothing.
+
+## For AI assistants
+
+- [llms.txt](https://sentinelcaptcha.com/llms.txt) is a short summary with the prompt.
+- [AGENTS.md](https://github.com/deafbi/sentinel-captcha/blob/main/AGENTS.md) has instructions for coding agents, next to complete code for each language.
+- [llms-full.txt](https://sentinelcaptcha.com/llms-full.txt) is all of this documentation as plain text.

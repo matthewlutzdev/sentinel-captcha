@@ -1,0 +1,13 @@
+{
+  "name": "@sentinel/svelte",
+  "version": "0.1.0",
+  "type": "module",
+  "license": "MIT",
+  "svelte": "./index.js",
+  "exports": {
+    ".": "./index.js"
+  },
+  "peerDependencies": {
+    "svelte": ">=4"
+  }
+}

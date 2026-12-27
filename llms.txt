@@ -1,0 +1,18 @@
+# Sentinel
+
+> A slide-to-verify CAPTCHA. A slider in the page, and one POST from your server.
+
+- [Instructions for agents](AGENTS.md)
+- [Quickstart](docs/quickstart.md)
+- [Customize the slider](docs/customize.md)
+- [Widget reference](docs/widget.md)
+- [Framework guides](docs/frameworks.md)
+- [Verification API](docs/api.md)
+- [Bots and crawlers](docs/bots.md)
+- [Add it with your AI](docs/ai.md)
+- [Error codes](docs/errors.md)
+- [The public ledger](docs/ledger.md)
+- [Policies and levels](docs/policies.md)
+- [Failure modes](docs/failure-modes.md)
+- [Accessible integration](docs/accessibility.md)
+- [Testing](docs/testing.md)
