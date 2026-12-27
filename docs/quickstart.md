@@ -2,9 +2,9 @@
 
 You need a page with a form and a server that handles it. There are two pieces of code to paste. In a hurry? [Have your AI add it](ai.md).
 
-## 1. Get an account number
+## 1. Create an account
 
-[Generate one](https://sentinelcaptcha.com/signup). It's 16 digits, and it's the whole account: no name, email address or password. Save it, because nobody can recover it for you.
+[Sign up](https://sentinelcaptcha.com/signup). It's free and takes under a minute.
 
 Enter your website's address. The **Install** page then shows the code below with your own site key in it, for whichever language you use, and tells you which file each piece goes in.
 
