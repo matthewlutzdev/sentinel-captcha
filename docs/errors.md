@@ -15,6 +15,7 @@
 | `level-too-low` | The visitor completed a lower level than the `min_level` you sent. | Give the action a policy that asks for that level. |
 | `invalid-agent-key` | From `/v1/agent`: the bot's key is wrong, expired or turned off. | Make a new one under Bots & Crawlers. |
 | `action-not-allowed` | From `/v1/agent`: that bot may not use this action. | Change the bot's actions, or the action it asks for. |
+| `site-locked` | You turned on attack mode with "Block everyone". | Turn it off under Attack Mode. |
 | `site-disabled` | The site is turned off or the account is suspended. | Check the console. |
 | `address-not-allowed` | The secret was used from an address that isn't on the site's list. | Add your server's address, or rotate the secret if you don't recognise it. |
 | `rate-limited` | Too many bad secrets came from this address. | Check the secret, then wait ten minutes. |
@@ -29,6 +30,8 @@ These are passed to `errorCallback`. Visitors see a short message and a way to t
 | `invalid-sitekey` | The key is wrong or the site is turned off. |
 | `invalid-origin` | This page's domain isn't on the site's list. Pages must use HTTPS, except on localhost. |
 | `rate-limited` | Too many checks from this network or for this site. |
+| `network-blocked` | You chose to block this visitor's network. The slider tells them. |
+| `site-locked` | Attack mode is set to "Block everyone". |
 | `quota-exceeded` | The account has a monthly limit and has reached it. Free accounts have none. |
 | `account-suspended` | The account is suspended. |
 | `challenge-expired` | The check took too long or was already used. |

@@ -5,6 +5,14 @@ export type SentinelOptions = {
   /** Up to 255 characters returned unchanged by siteverify. */
   cdata?: string;
   size?: "normal" | "compact" | "flexible" | "invisible";
+  /** Covers the page until the visitor passes: "always", or only while the site's attack mode is on. Shown once per tab every 30 minutes. */
+  fullpage?: "always" | "attack";
+  /** Track height in pixels, 40 to 60. Standard is 44. */
+  height?: number;
+  /** Where the slider sits when its container is wider. */
+  align?: "start" | "center" | "end";
+  /** Replaces the words in the track, up to 40 characters. */
+  hint?: string;
   /** Pixels (320 or "320px") or a percentage ("100%"). Never wider than its container, never narrower than 200 px. Overrides size. */
   width?: number | string;
   /** auto: do the background work when nearly visible, so sliding answers at once. click: contact Sentinel only once touched. manual: wait for execute(). */

@@ -31,6 +31,29 @@ We don't publish what is checked or how it adds up, here or anywhere else. That 
 
 Level 2 makes abuse more expensive. It doesn't tell a person from a bot that hides, so keep your own limits on anything valuable.
 
+## Networks
+
+Under **Networks** you decide how your site treats Tor, VPNs, data centres and proxies. The default treats everyone alike. You can also:
+
+- count it as one small warning sign,
+- ask for extra device work, with or without a second look,
+- block it.
+
+You can always allow or always block single addresses and ranges. An address you allow skips these rules and attack mode, but automation there is still caught.
+
+Many ordinary people use a VPN, so blocking them loses real visitors. Extra work costs them a second or two instead. The page shows how many of your checks came from each kind in the last week, so look before you choose. The lists are public and never complete: proxies in people's homes aren't on them. iCloud Private Relay is never treated as a VPN.
+
+## Attack mode
+
+One switch, for a time you choose or until you turn it off.
+
+| Setting | Effect |
+|---|---|
+| **Harden** | Every visitor does the most work and gets a second look, and it takes less to be refused. |
+| **Block everyone** | No check passes, including your own bots. Tokens made just before stop working. Only addresses you always allow get through. |
+
+Sentinel protects forms. It can't absorb a flood of ordinary page loads: your host or a service in front of it does that.
+
 ## Check the level on your server
 
 If an action needs Level 2, say so on the server as well. A visitor who completed Level 1 for another action can't then get through by accident.

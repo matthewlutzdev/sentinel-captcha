@@ -12,6 +12,10 @@ Set these as `data-` attributes on a `.sentinel` element, or pass them to `senti
 | `data-trigger` | `trigger` | `auto` does the background work when the widget is about to scroll into view or the visitor starts on the form, so sliding answers at once (default). `click` contacts Sentinel only once the slider is touched. `manual` waits for `execute()`. |
 | `data-size` | `size` | `normal` (344 px), `compact` (216 px), `flexible` (full width) or `invisible`. |
 | `data-width` | `width` | Pixels, such as `320`, or a percentage, such as `100%`. Overrides `data-size`. From 200 px up to its container. [More](customize.md) |
+| `data-height` | `height` | Height of the track in pixels, 40 to 60. Standard is 44. |
+| `data-align` | `align` | `start`, `center` or `end`, when there is room beside the slider. |
+| `data-hint` | `hint` | The words in the track, up to 40 characters. Left out, each visitor sees their own language. |
+| `data-fullpage` | `fullpage` | `always` covers the page until the visitor passes. `attack` does so only while [attack mode](policies.md) is on. |
 | `data-language` | `language` | `en`, `es`, `fr`, `de`, `pt`, `ja`, `ar`, or `auto`. |
 | `data-radius` | `radius` | Corner radius in pixels. |
 | `data-label` | `label` | Replaces the slider's accessible name. |
@@ -44,7 +48,16 @@ The window receives a `sentinel:ready` event when the API is available.
 
 ## Invisible mode
 
-Nothing is shown and there is no slide. If the check fails, your error callback runs, so tell the visitor what to do next.
+Nothing is shown and there is no slide. If the check fails, the slider appears so the visitor can try again, and your error callback runs.
+
+The simplest way checks as soon as the page opens and keeps the token fresh:
+
+```html
+<div class="sentinel" data-sitekey="YOUR_SITE_KEY" data-action="signup"
+     data-size="invisible" data-trigger="auto"></div>
+```
+
+Or run it when the form is sent:
 
 ```js
 const id = sentinel.render("#check", { sitekey: "YOUR_SITE_KEY", size: "invisible" });
@@ -56,7 +69,17 @@ form.addEventListener("submit", async (event) => {
 });
 ```
 
-Because visitors can't see it, mention Sentinel in your privacy notice.
+An invisible check sees less than a slide does, so more bots get past it. Use the slider where it matters most. Because visitors can't see it, mention Sentinel in your privacy notice.
+
+## Full page
+
+`data-fullpage="always"` covers the page with the slider until the visitor passes. The same tab isn't asked again for 30 minutes. With `attack`, it appears only during attack mode, so you can leave it in place.
+
+```html
+<div class="sentinel" data-sitekey="YOUR_SITE_KEY" data-fullpage="attack"></div>
+```
+
+It keeps people and simple bots off the page. A bot that never opens the page isn't affected, so keep checking every form on your server. With `attack`, the page stays usable if Sentinel can't be reached.
 
 ## Content Security Policy
 

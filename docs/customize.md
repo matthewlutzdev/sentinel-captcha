@@ -2,6 +2,8 @@
 
 You choose how wide it is, how round it is, its language and what it protects. **The colours are the same on every site**, so people recognise it: black and white, green when verified, red when not.
 
+The quickest way is the [slider editor](https://sentinelcaptcha.com/dashboard/editor). It shows your slider as you change it and writes the code.
+
 ## Your keys
 
 You get two when you add a website in the [console](https://sentinelcaptcha.com/dashboard/install).
@@ -30,7 +32,7 @@ Add `data-width` to the element. The number is in pixels.
 | `data-width="100%"` | As wide as your form |
 | `data-width="240"` | Small. Under 280 px the words disappear and the ring shows where to slide. |
 
-It is never narrower than 200 px and never wider than the element around it, so it fits on phones without extra work. The height stays at 64 px, which keeps the circle easy to touch.
+It is never narrower than 200 px and never wider than the element around it, so it fits on phones without extra work. It is 64 px high. `data-height` changes the track inside from 40 to 60 px, never so small that it is hard to touch.
 
 ## Language
 
