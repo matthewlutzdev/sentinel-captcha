@@ -14,6 +14,7 @@
 - [Add it with your AI](docs/ai.md)
 - [Lovable, Bolt, Replit, v0](docs/ai-builders.md)
 - [Stop contact form spam](docs/form-spam.md)
+- [Find forms bots can use](docs/doorcheck.md)
 - [Error codes](docs/errors.md)
 - [The public ledger](docs/ledger.md)
 - [Policies and levels](docs/policies.md)

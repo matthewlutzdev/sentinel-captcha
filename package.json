@@ -1,0 +1,20 @@
+{
+  "name": "sentinel-doorcheck",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Finds the forms in your code that a bot could fill in. Runs on your computer, sends nothing.",
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "doorcheck": "doorcheck/index.mjs"
+  },
+  "files": [
+    "doorcheck/index.mjs"
+  ],
+  "scripts": {
+    "test": "node --test doorcheck/test.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

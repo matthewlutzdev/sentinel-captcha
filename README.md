@@ -21,6 +21,18 @@
 
 <sub>From our own tests on 2026-12-27, on our own computers. Nobody independent has checked them yet. [See every test, including what got through](https://sentinelcaptcha.com/test-results).</sub>
 
+## Which of your forms can a bot fill in?
+
+Run this in your project’s folder. It’s free, needs no account, works with any CAPTCHA, and nothing leaves your computer.
+
+```bash
+npx github:matthewlutzdev/sentinel-captcha
+```
+
+<img src="images/doorcheck.png" width="100%" alt="doorcheck in a terminal, on a sample project: sign-up and password reset are open, login shows Turnstile but nothing checks the answer, and contact goes to Formspree.">
+
+Add `--prompt` for instructions your AI assistant can follow, or `--ci` to catch new forms before they go live. [What it can and can’t see](docs/doorcheck.md).
+
 ## Add it in three steps
 
 **1.** [Get a site key and a secret](https://sentinelcaptcha.com/signup).
@@ -84,6 +96,7 @@ Give your assistant [AGENTS.md](AGENTS.md), or paste the prompt from [the guide]
 - [Add it with your AI](docs/ai.md)
 - [Lovable, Bolt, Replit, v0](docs/ai-builders.md)
 - [Stop contact form spam](docs/form-spam.md)
+- [Find forms bots can use](docs/doorcheck.md)
 - [Error codes](docs/errors.md)
 - [The public ledger](docs/ledger.md)
 - [Policies and levels](docs/policies.md)
