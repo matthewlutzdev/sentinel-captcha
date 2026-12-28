@@ -74,24 +74,7 @@ const token = ref("");
 
 ## WordPress
 
-No code needed.
-
-1. [Download the plugin](https://sentinelcaptcha.com/sentinel-wordpress.zip).
-2. In WordPress open **Plugins** → **Add New** → **Upload Plugin**, choose the file, then **Install Now** and **Activate**.
-3. Open **Settings** → **Sentinel** and paste your site key and secret from the **Install** page of your dashboard. Save.
-
-It protects sign-in, registration, lost-password and comment forms, and every **Contact Form 7** form. Open your contact page in a private window and send yourself a message to try it.
-
-Other form plugins, such as WPForms, Gravity Forms and Elementor Forms, aren't checked yet. `[sentinel action="contact"]` shows the slider in any form, but only protects it if that form's handler also calls `sentinel_verify_check( 'contact' )`.
-
-Keep the secret out of the database by defining it in `wp-config.php`:
-
-```php
-define( 'SENTINEL_SITE_KEY', 'sk_…' );
-define( 'SENTINEL_SECRET', 'ss_…' );
-```
-
-If you lock yourself out of sign-in, rename the plugin's folder to turn it off.
+No code needed. [Install the plugin](wordpress.md).
 
 ## Wix, Squarespace, GoDaddy and Shopify
 

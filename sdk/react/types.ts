@@ -2,6 +2,8 @@ export type SentinelOptions = {
   sitekey: string;
   /** Names what is being protected, e.g. "signup". Check it again on your server. */
   action?: string;
+  /** Where the design comes from. dashboard: from your saved design, so changes there need no new code. code: only from these options. Standard is dashboard, unless a design option is set here. */
+  look?: "dashboard" | "code";
   /** Up to 255 characters returned unchanged by siteverify. */
   cdata?: string;
   size?: "normal" | "compact" | "flexible" | "invisible";

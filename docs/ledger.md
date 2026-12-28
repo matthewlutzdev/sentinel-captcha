@@ -1,12 +1,12 @@
 # The public ledger
 
-Every accepted check gets a receipt, and receipts are recorded in a chain of blocks that anyone can read. The work visitors' devices do is what seals each block.
+Every accepted check gets a receipt, and receipts are recorded in a chain of blocks that anyone can read. The work visitors' devices do is what seals each block. A block is made when 100 checks are waiting, or after an hour with what there is. A block is never empty.
 
 **We run the ledger, and only we can add to it.** Everyone else can look things up and check the arithmetic. There's nothing to join, no coin, and no way for an outsider to take it over. Checks keep working even if the ledger stops.
 
 ## List a website
 
-Open the website in the console and turn on **List on the public ledger**. Within a block or two, anyone can look up its site key and domains. Its settings and secret are never published.
+Open the website in the console and turn on **List on the public ledger**. Once the next block is made, anyone can look up its site key and domains. Its settings and secret are never published.
 
 **This can't be undone completely.** You can delist a site at any time, but earlier blocks still show that it was there. Don't list a private or internal domain.
 
@@ -45,9 +45,9 @@ curl https://api.sentinelcaptcha.com/ledger/v1/receipts/RECEIPT
 ## Rules
 
 - A block is found when `sha256(puzzle.index.answer)` is below the target. The puzzle comes from the block's header, so work can't be moved to another block.
-- The aim is one block a minute. Difficulty follows the last 20 blocks and changes by at most a factor of two each time.
+- Blocks from before December 2026 can be empty, and stay because later blocks build on them. Difficulty follows the last 20 blocks and changes by at most a factor of two each time.
 - Only blocks signed for by our own servers, continuing from the newest block, are added. There is no way to send us one.
-- When receipts are waiting and there are no visitors, our server uses about 5% of one core to look for a block itself.
+- When a block is due and no visitor completes it within a minute, our server uses about 5% of one core to find it itself.
 
 ## What it can and can't show
 

@@ -11,7 +11,7 @@ export function loadSentinel(apiUrl = "https://api.sentinelcaptcha.com") {
 /** <Sentinel sitekey="sk_…" action="signup" v-model="token" /> */
 export const Sentinel = defineComponent({
   name: "Sentinel",
-  props: { sitekey: { type: String, required: true }, action: String, cdata: String, size: String, trigger: String, language: String, width: [String, Number], radius: Number, height: Number, align: String, hint: String, fullpage: String, label: String, apiUrl: String, modelValue: String },
+  props: { sitekey: { type: String, required: true }, action: String, cdata: String, size: String, trigger: String, language: String, width: [String, Number], radius: Number, height: Number, align: String, hint: String, fullpage: String, label: String, look: String, apiUrl: String, modelValue: String },
   emits: ["update:modelValue", "verify", "expire", "error", "interactive"],
   setup(props, { emit, expose }) {
     const el = ref(); let id, api, live = true;

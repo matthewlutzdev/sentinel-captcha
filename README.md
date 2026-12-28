@@ -75,6 +75,8 @@ Give your assistant [AGENTS.md](AGENTS.md), or paste the prompt from [the guide]
 - [Customize the slider](docs/customize.md)
 - [Widget reference](docs/widget.md)
 - [Framework guides](docs/frameworks.md)
+- [WordPress](docs/wordpress.md)
+- [Switch from another CAPTCHA](docs/switch.md)
 - [Verification API](docs/api.md)
 - [Bots and crawlers](docs/bots.md)
 - [Add it with your AI](docs/ai.md)

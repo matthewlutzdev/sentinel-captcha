@@ -11,6 +11,7 @@ Set these as `data-` attributes on a `.sentinel` element, or pass them to `senti
 | `data-cdata` | `cdata` | Up to 255 characters, returned unchanged. Don't put personal data here. |
 | `data-trigger` | `trigger` | `auto` does the background work when the widget is about to scroll into view or the visitor starts on the form, so sliding answers at once (default). `click` contacts Sentinel only once the slider is touched. `manual` waits for `execute()`. |
 | `data-size` | `size` | `normal` (344 px), `compact` (216 px), `flexible` (full width) or `invisible`. |
+| `data-look` | `look` | `dashboard` uses the design saved in your dashboard. `code` ignores it. Left out, the dashboard is used unless the code sets a design itself. |
 | `data-width` | `width` | Pixels, such as `320`, or a percentage, such as `100%`. Overrides `data-size`. From 200 px up to its container. [More](customize.md) |
 | `data-height` | `height` | Height of the track in pixels, 40 to 60. Standard is 44. |
 | `data-align` | `align` | `start`, `center` or `end`, when there is room beside the slider. |

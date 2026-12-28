@@ -1,0 +1,40 @@
+# Add a CAPTCHA to WordPress
+
+Stop spam comments, fake registrations and password guessing on a WordPress site with one slide and no puzzles. It takes a few minutes and no code.
+
+## Install it
+
+1. [Create a free account](https://sentinelcaptcha.com/signup) and add your website. You get a site key and a secret.
+2. [Download the plugin](https://sentinelcaptcha.com/sentinel-wordpress.zip).
+3. In WordPress open **Plugins** → **Add New** → **Upload Plugin**, choose the file, then **Install Now** and **Activate**.
+4. Open **Settings** → **Sentinel**, paste your site key and secret, and save.
+
+## What it protects
+
+| Form | Protected |
+|---|---|
+| Sign-in, registration and lost password | Yes |
+| Comments | Yes |
+| Contact Form 7 | Yes, every form |
+| WPForms, Gravity Forms, Elementor Forms | Not yet |
+
+`[sentinel action="contact"]` shows the slider in any other form. It only protects that form if the code that handles it also calls `sentinel_verify_check( 'contact' )`.
+
+## Try it
+
+Open your site in a private window and leave a comment, or send yourself a message. The check appears under **Live** in your dashboard within seconds.
+
+## Change how it looks
+
+Set the size and words under [Design](https://sentinelcaptcha.com/dashboard/editor) in your dashboard. More in [Customize the slider](customize.md).
+
+## Keep the secret out of the database
+
+Put it in `wp-config.php` instead:
+
+```php
+define( 'SENTINEL_SITE_KEY', 'sk_…' );
+define( 'SENTINEL_SECRET', 'ss_…' );
+```
+
+If you lock yourself out of sign-in, rename the plugin's folder to turn it off.

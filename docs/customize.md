@@ -2,7 +2,19 @@
 
 You choose how wide it is, how round it is, its language and what it protects. **The colours are the same on every site**, so people recognise it: black and white, green when verified, red when not.
 
-The quickest way is the [slider editor](https://sentinelcaptcha.com/dashboard/editor). It shows your slider as you change it and writes the code.
+There are two ways. Pick one for each website under [Design](https://sentinelcaptcha.com/dashboard/editor).
+
+## From your dashboard
+
+Paste the plain code once, with no design in it. Then change the slider under **Design** and choose **Save and publish**. Your pages follow within a minute, and you never touch the code again.
+
+If the code sets any design itself, such as `data-width`, the code wins and the dashboard is ignored for that slider. To make it ignore the dashboard without setting anything, add `data-look="code"`. To use the dashboard and still change one thing on one page, add `data-look="dashboard"` and that one attribute.
+
+If your dashboard design can't be loaded within two seconds, the standard slider appears instead.
+
+## From your own code
+
+Choose **From my own code** under Design, or skip the dashboard and add the attributes below by hand.
 
 ## Your keys
 
