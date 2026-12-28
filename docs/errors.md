@@ -5,7 +5,7 @@
 | Code | Meaning | What to do |
 |---|---|---|
 | `missing-input-secret` | No secret was sent. | Check your server's configuration. |
-| `invalid-input-secret` | The secret is unknown, expired or revoked. | Check for a recent rotation. |
+| `invalid-input-secret` | The secret is unknown or was turned off. | Compare it with the list under API Credentials. |
 | `missing-input-response` | No token was sent. | Ask the visitor to verify. |
 | `invalid-input-response` | The token is malformed, or belongs to another site. | Ask the visitor to verify again. |
 | `timeout-or-duplicate` | The token expired or was already redeemed. | Reset the widget and try again. |
@@ -17,7 +17,7 @@
 | `action-not-allowed` | From `/v1/agent`: that bot may not use this action. | Change the bot's actions, or the action it asks for. |
 | `site-locked` | You turned on attack mode with "Block everyone". | Turn it off under Attack Mode. |
 | `site-disabled` | The site is turned off or the account is suspended. | Check the console. |
-| `address-not-allowed` | The secret was used from an address that isn't on the site's list. | Add your server's address, or rotate the secret if you don't recognise it. |
+| `address-not-allowed` | The secret was used from an address that isn't on the site's list. | Your own server? Open the website in the dashboard and press **Allow** under Server addresses. If not, make a new secret and stop the old one. |
 | `rate-limited` | Too many bad secrets came from this address. | Check the secret, then wait ten minutes. |
 | `service-unavailable` | Replay protection is down and your policy fails closed. | Retry shortly. |
 

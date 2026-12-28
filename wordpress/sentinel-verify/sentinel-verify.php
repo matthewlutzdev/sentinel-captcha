@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Sentinel Verify
  * Description: Protects WordPress comment, login, registration, lost-password and Contact Form 7 forms with Sentinel. Shortcode: [sentinel action="contact"].
- * Version: 0.2.0
+ * Version: 0.3.0
  * Requires at least: 6.0
  * Requires PHP: 7.4
  * License: MIT
@@ -43,6 +43,8 @@ function sentinel_verify_check( $action ) {
 	return is_array( $body ) && isset( $body['success'] ) && true === $body['success'] ? true : $denied;
 }
 
+// Lets the owner verify the domain from the dashboard with one press. The site key is public.
+add_action( 'wp_head', function () { if ( is_front_page() && sentinel_verify_option( 'site_key' ) ) { echo '<meta name="sentinel-verify" content="' . esc_attr( sentinel_verify_option( 'site_key' ) ) . '">' . "\n"; } } );
 add_shortcode( 'sentinel', function ( $a ) { $a = shortcode_atts( array( 'action' => 'contact' ), $a ); return sentinel_verify_widget( $a['action'] ); } );
 add_action( 'login_form', function () { echo sentinel_verify_widget( 'wp-login' ); } ); // phpcs:ignore WordPress.Security.EscapeOutput
 add_action( 'register_form', function () { echo sentinel_verify_widget( 'wp-register' ); } ); // phpcs:ignore WordPress.Security.EscapeOutput

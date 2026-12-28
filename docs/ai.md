@@ -2,10 +2,11 @@
 
 Use Claude, ChatGPT, Cursor, Copilot or another assistant that can edit your project? Give it one prompt and it can put both pieces in place.
 
-1. Open **Install** in the [console](https://sentinelcaptcha.com/dashboard/install) and press **Copy the prompt**. Your own site key is already in it.
+1. Open **Install** in the [console](https://sentinelcaptcha.com/dashboard/install) and press **Copy the prompt**. Your own site key and domain verification code are already in it. Both are public.
 2. Paste it to your assistant, with your project open.
-3. Put your secret in your server's settings yourself, as `SENTINEL_SECRET`. **Never paste the secret into a chat.** The prompt tells the assistant not to ask for it.
-4. Slide on your own page. **Install** shows whether your server checked the result.
+3. Put your secret in your server's settings yourself, as `SENTINEL_SECRET`. **Never paste the secret into a chat.** The prompt tells the assistant not to ask for it, not to open your `.env` files, and not to repeat a secret it finds.
+4. Publish, then slide on your own page. **Install** shows whether your server checked the result.
+5. Press **Verify** next to your domain. The assistant has already added the line that proves it.
 
 Read what your assistant changed before you publish it. The usual mistake is leaving out the server check, and without that the slider protects nothing.
 
