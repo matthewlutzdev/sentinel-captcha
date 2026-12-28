@@ -15,5 +15,5 @@ Read what your assistant changed before you publish it. The usual mistake is lea
 ## For AI assistants
 
 - [llms.txt](https://sentinelcaptcha.com/llms.txt) is a short summary with the prompt.
-- [AGENTS.md](https://github.com/deafbi/sentinel-captcha/blob/main/AGENTS.md) has instructions for coding agents, next to complete code for each language.
+- [AGENTS.md](https://github.com/matthewlutzdev/sentinel-captcha/blob/main/AGENTS.md) has instructions for coding agents, next to complete code for each language.
 - [llms-full.txt](https://sentinelcaptcha.com/llms-full.txt) is all of this documentation as plain text.

@@ -1,6 +1,6 @@
 # Framework guides
 
-> The easiest way is the [copy-and-paste code](https://sentinelcaptcha.com/developers), which needs no package. The packages below are in our [public repository](https://github.com/deafbi/sentinel-captcha) under `sdk/` and haven't been published to npm, PyPI, Packagist or crates.io yet, so for now they install from a local path.
+> The easiest way is the [copy-and-paste code](https://sentinelcaptcha.com/developers), which needs no package. The packages below are in our [public repository](https://github.com/matthewlutzdev/sentinel-captcha) under `sdk/` and haven't been published to npm, PyPI, Packagist or crates.io yet, so for now they install from a local path.
 
 ## React
 

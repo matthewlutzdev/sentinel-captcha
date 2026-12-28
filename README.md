@@ -113,7 +113,7 @@ Found a security problem? Use the [contact form](https://sentinelcaptcha.com/con
 
 ## Help and contributing
 
-Open an [issue](https://github.com/deafbi/sentinel-captcha/issues) for a problem with this code, or read [how to contribute](CONTRIBUTING.md).
+Open an [issue](https://github.com/matthewlutzdev/sentinel-captcha/issues) for a problem with this code, or read [how to contribute](CONTRIBUTING.md).
 
 ## License
 
