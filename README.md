@@ -101,7 +101,7 @@ Give your assistant [AGENTS.md](AGENTS.md), or paste the prompt from [the guide]
 
 **Does it work in an app made with Lovable, Bolt, Replit or v0?** Yes, if the app has a backend. [Here's how](docs/ai-builders.md).
 
-**Can people use it without a mouse?** Yes, with a keyboard, touch or a screen reader. [More about accessibility](docs/accessibility.md).
+**Can people use it without a mouse?** Yes, with a keyboard or one tap. The slider has a name and announces the result for screen readers, but we haven't tested it with real ones yet. [More about accessibility](docs/accessibility.md).
 
 **Is the whole service in this repository?** No. This is the code you add to your site. The service that does the checking runs at sentinelcaptcha.com and isn't open source.
 
