@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Report a security problem
+    url: https://sentinelcaptcha.com/contact?topic=security
+    about: Please don't post it here.
+  - name: Help with your account
+    url: https://sentinelcaptcha.com/contact
+    about: Questions about your keys, websites or plan

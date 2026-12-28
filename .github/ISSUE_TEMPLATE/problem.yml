@@ -1,0 +1,18 @@
+name: Something doesn't work
+description: A problem with a snippet, a package, the WordPress plugin or the documentation
+body:
+  - type: markdown
+    attributes:
+      value: "**Never paste your secret here.** It starts with ss_ and everyone can read this page."
+  - type: input
+    attributes:
+      label: What are you using?
+      placeholder: Next.js 16, WordPress 6.9, PHP 8.4
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: What happened, and what did you expect?
+      description: Include any error code, without keys or personal details.
+    validations:
+      required: true

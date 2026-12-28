@@ -8,6 +8,8 @@ Use Claude, ChatGPT, Cursor, Copilot or another assistant that can edit your pro
 4. Publish, then slide on your own page. **Install** shows whether your server checked the result.
 5. Press **Verify** next to your domain. The assistant has already added the line that proves it.
 
+Using a builder such as Lovable or Bolt? See [Lovable, Bolt, Replit and v0](ai-builders.md).
+
 Read what your assistant changed before you publish it. The usual mistake is leaving out the server check, and without that the slider protects nothing.
 
 ## For AI assistants

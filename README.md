@@ -10,7 +10,9 @@
 
 <p align="center"><img src="images/slide.gif" width="460" alt="The slider: the circle is dragged to the right, the track turns green and says Verified."></p>
 
-The visitor slides once. Your server checks the result with one request. It's free to start.
+# Sentinel CAPTCHA
+
+**A free CAPTCHA with no puzzles, and an alternative to reCAPTCHA, hCaptcha and Turnstile.** The visitor slides once. Your server checks the result with one request. It works with React, Next.js, Vue, Svelte, Angular, WordPress, PHP, Python, Node.js, Go, Ruby, Java, C#, Rust and plain HTML.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="images/stats-dark.png">
@@ -80,6 +82,8 @@ Give your assistant [AGENTS.md](AGENTS.md), or paste the prompt from [the guide]
 - [Verification API](docs/api.md)
 - [Bots and crawlers](docs/bots.md)
 - [Add it with your AI](docs/ai.md)
+- [Lovable, Bolt, Replit, v0](docs/ai-builders.md)
+- [Stop contact form spam](docs/form-spam.md)
 - [Error codes](docs/errors.md)
 - [The public ledger](docs/ledger.md)
 - [Policies and levels](docs/policies.md)
@@ -87,12 +91,30 @@ Give your assistant [AGENTS.md](AGENTS.md), or paste the prompt from [the guide]
 - [Accessible integration](docs/accessibility.md)
 - [Testing](docs/testing.md)
 
+## Questions people ask
+
+**Is it free?** Yes, with unlimited checks. [Paid plans](https://sentinelcaptcha.com/pricing) add websites, people and support.
+
+**How is it different from reCAPTCHA, hCaptcha and Turnstile?** There's a [side-by-side comparison](https://sentinelcaptcha.com/compare), including when to pick one of them instead. [Switching](docs/switch.md) takes three changes.
+
+**Does it track visitors?** The widget sets no cookies and takes no canvas, audio or font fingerprints. The [privacy page](https://sentinelcaptcha.com/privacy) lists everything it uses.
+
+**Does it work in an app made with Lovable, Bolt, Replit or v0?** Yes, if the app has a backend. [Here's how](docs/ai-builders.md).
+
+**Can people use it without a mouse?** Yes, with a keyboard, touch or a screen reader. [More about accessibility](docs/accessibility.md).
+
+**Is the whole service in this repository?** No. This is the code you add to your site. The service that does the checking runs at sentinelcaptcha.com and isn't open source.
+
 ## What it can't do
 
 No CAPTCHA stops every bot, and passing doesn't prove that someone is human. Keep your own rate limits on anything valuable. Our own [test results](https://sentinelcaptcha.com/test-results) say what got through.
 
 Found a security problem? Use the [contact form](https://sentinelcaptcha.com/contact?topic=security), not a public issue.
 
-## Licence
+## Help and contributing
 
-The code here is under the [MIT licence](LICENSE).
+Open an [issue](https://github.com/deafbi/sentinel-captcha/issues) for a problem with this code, or read [how to contribute](CONTRIBUTING.md).
+
+## License
+
+The code here is under the [MIT License](LICENSE).

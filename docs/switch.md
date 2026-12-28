@@ -48,4 +48,6 @@ If you used reCAPTCHA v3 scores, note that they aren't comparable. Sentinel's sc
 - Update your privacy notice to name the new provider.
 - Decide what happens if the check can't be reached. See [failure modes](failure-modes.md).
 
+Not sure yet? [Compare them side by side](https://sentinelcaptcha.com/compare).
+
 These names belong to their owners. Sentinel isn't connected to them.
