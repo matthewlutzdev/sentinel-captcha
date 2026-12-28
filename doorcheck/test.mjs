@@ -50,7 +50,7 @@ test("stays in the folder, skips libraries and tests, and can't be made to write
 });
 test("has no way to reach the network", () => { const code = readFileSync(new URL("index.mjs", import.meta.url), "utf8"); assert.ok(!/\bfetch\s*\(|node:(http|https|net|dns|tls|dgram|child_process)|\beval\s*\(|import\s*\(|writeFile/.test(code)); });
 test("awkward files don't slow it down", () => {
-  for (const s of ["<form ".repeat(20_000), "<form>".repeat(5000), "<!--".repeat(100_000), `<form>${"<input ".repeat(50_000)}`, "{/*".repeat(100_000), "<form {".repeat(5000), `<form>${"<selectinput".repeat(20_000)}</form>`, "a".repeat(900_000), " ".repeat(900_000), "\n".repeat(900_000)]) { const t = Date.now(); formsIn(s); assert.ok(Date.now() - t < 4000, `${s.slice(0, 12)} took ${Date.now() - t} ms`); }
+  for (const s of ["<form ".repeat(20_000), "<form>".repeat(5000), "<!--".repeat(100_000), `<form>${"<input ".repeat(50_000)}`, "{/*".repeat(100_000), "<form {".repeat(5000), `<form>${"<selectinput".repeat(20_000)}</form>`, "a".repeat(900_000), " ".repeat(900_000), "\n".repeat(900_000), `<form><input type="email">`.repeat(30_000), `<form><input type="email"></form>\n`.repeat(20_000), "<_".repeat(400_000)]) { const t = Date.now(); formsIn(s); assert.ok(Date.now() - t < 4000, `${s.slice(0, 12)} took ${Date.now() - t} ms`); }
 });
 test("the command", () => {
   site({ "a.html": LOGIN }, (d) => { assert.equal(run(d).status, 0); assert.match(run(d).stdout, /1 of 1 door on your site looks open to bots/); assert.equal(run(d, "--ci").status, 1); assert.equal(JSON.parse(run(d, "--json").stdout).open, 1); assert.match(run(d, "--prompt").stdout, /a\.html:1 \(Login\)/); });

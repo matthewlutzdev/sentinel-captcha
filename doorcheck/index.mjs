@@ -42,7 +42,7 @@ const lineOf = (s, i) => { let n = 1; for (let k = s.indexOf("\n"); k !== -1 && 
 const INSIDE = /(^|[\\/])[([]?(dashboard|admin|backoffice|account|settings|profile|\w*account-?_?forms?|console|portal|internal|authenticated|authed|protected|private)[)\]]?([\\/.]|$)/i;
 /** What a form is for, or null when a bot gains nothing from it: searches, sign-out buttons, forms without anything to fill in. */
 export function kindOf(tag, body, file = "") {
-  const name = file.split(/[\\/]/).pop() ?? "", all = tag + body, fields = (body.match(/<(\w*(?:input|field|textarea|select|upload)\w*)\b(?![^>]*type=["'{]+(?:hidden|submit|button)["'}]+)/gi) ?? []).filter((f) => !/fieldset|optgroup|selectitem|selectvalue|selecttrigger|selectcontent|fieldlabel|fielderror/i.test(f)).length;
+  const name = file.split(/[\\/]/).pop() ?? "", all = tag + body, fields = (body.match(/<(\w*(?:input|field|textarea|select|upload)\w*)\b(?![^>]{0,1500}type=["'{]+(?:hidden|submit|button)["'}]+)/gi) ?? []).filter((f) => !/fieldset|optgroup|selectitem|selectvalue|selecttrigger|selectcontent|fieldlabel|fielderror/i.test(f)).length;
   if (!fields) return null;
   const password = (body.match(/type=["'{]+password/gi) ?? []).length, email = /type=["'{]+email|name=["'{]+\w*e-?mail/i.test(body);
   if (/role=["'{]+search|type=["'{]+search|name=["'{]+(q|query|search|s)["'}]/i.test(all) && !password && !email) return null;
@@ -60,13 +60,13 @@ export function kindOf(tag, body, file = "") {
 }
 /** Every form in one page of code. */
 export function formsIn(source, file = "") {
-  const s = quiet(source), found = [], re = /<form\b/gi; let m;
-  while ((m = re.exec(s))) {
+  const s = quiet(source), found = [], re = /<form\b/gi, page = SHOWN.find(([, r]) => r.test(s)); let m, tries = 0;
+  while (tries++ < 200 && (m = re.exec(s))) { // 200 in one file is plenty, and keeps a strange file from taking long
     // The end of the opening tag: the first > that isn't inside quotes, braces or an arrow function.
     let i = m.index, deep = 0, quote = ""; for (; i < s.length && i < m.index + 20_000; i++) { const c = s[i]; if (quote) { if (c === quote) quote = ""; } else if (c === '"' || c === "'" || c === "`") quote = c; else if (c === "{") deep++; else if (c === "}") deep--; else if (c === ">" && deep <= 0 && s[i - 1] !== "=") break; }
-    const close = /<\/form\s*>/gi; close.lastIndex = i; const e = close.exec(s), tag = s.slice(m.index, i + 1), body = s.slice(i + 1, e ? e.index : i + 1 + 20_000), kind = kindOf(tag, body, file); re.lastIndex = i + 1;
+    const tag = s.slice(m.index, i + 1), rest = s.slice(i + 1, i + 1 + 50_000), e = rest.search(/<\/form\s{0,20}>/i), body = rest.slice(0, e < 0 ? 20_000 : e), kind = kindOf(tag, body, file); re.lastIndex = i + 1;
     if (!kind) continue;
-    const shown = SHOWN.find(([, r]) => r.test(tag + body)) ?? SHOWN.find(([, r]) => r.test(s)), host = HOSTED.find(([, r]) => r.test(tag));
+    const shown = SHOWN.find(([, r]) => r.test(tag + body)) ?? page, host = HOSTED.find(([, r]) => r.test(tag));
     found.push({ line: lineOf(s, m.index), kind, check: shown?.[0] ?? null, trap: TRAP.test(tag + body), hosted: host?.[0] ?? null });
   }
   return found;
