@@ -26,7 +26,7 @@
 Run this in your project’s folder. It’s free, needs no account, works with any CAPTCHA, and nothing leaves your computer.
 
 ```bash
-npx github:matthewlutzdev/sentinel-captcha#40b4860c18cadcf7bf9f970ad0b3231c57ddd02aa294ac57a8f191a24fa1f48e
+npx sentinel-captcha@1.0.0
 ```
 
 <img src="images/doorcheck.png" width="100%" alt="doorcheck in a terminal, on a sample project: sign-up and password reset are open, login shows Turnstile but nothing checks the answer, and contact goes to Formspree.">
@@ -78,7 +78,7 @@ sequenceDiagram
 |---|---|
 | [HTML](snippets/page/html.md), [JavaScript](snippets/page/javascript.md), [React](snippets/page/react.md), [Vue](snippets/page/vue.md), [Svelte](snippets/page/svelte.md), [Angular](snippets/page/angular.md) | [Node.js](snippets/server/node-js.md), [Next.js](snippets/server/next-js.md), [PHP](snippets/server/php.md), [Python](snippets/server/python.md), [Ruby](snippets/server/ruby.md), [Go](snippets/server/go.md), [Java](snippets/server/java.md), [C#](snippets/server/csharp.md), [Rust](snippets/server/rust.md), [Elixir](snippets/server/elixir.md), [Perl](snippets/server/perl.md), [cURL](snippets/server/curl.md) |
 
-None of these need a package. If you prefer one, see `sdk/` and `wordpress/`. Copy the folder you need into your project and import it by its path. **Never install a package because its name looks like ours.** Only use one that [our website](https://sentinelcaptcha.com/docs/frameworks) links to.
+None of these need a package. For JavaScript, install [`sentinel-captcha`](https://www.npmjs.com/package/sentinel-captcha) from npm. **It's our only package in any registry.** For other languages, copy the folder you need from `sdk/` into your project. Don't install a package because its name looks like ours.
 
 ## Let your AI add it
 

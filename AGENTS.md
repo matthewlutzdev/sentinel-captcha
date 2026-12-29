@@ -54,4 +54,4 @@ Full documentation in plain text: https://sentinelcaptcha.com/llms-full.txt
 - `docs/api.md`: every field and answer of `/v1/siteverify`.
 - `docs/errors.md`: what each error code means.
 - `docs/testing.md`: keys that always pass or always fail.
-- `sdk/`: optional packages. Copy the folder you need into your project and import it by its path. **Never install a package because its name looks like ours.** Only use one that [our website](https://sentinelcaptcha.com/docs/frameworks) links to.
+- `sdk/`: optional. For JavaScript, install [`sentinel-captcha`](https://www.npmjs.com/package/sentinel-captcha) from npm. **It's our only package in any registry.** For other languages, copy the folder you need from `sdk/` into your project. Don't install a package because its name looks like ours.

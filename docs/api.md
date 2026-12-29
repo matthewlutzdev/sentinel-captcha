@@ -84,7 +84,7 @@ Tokens last five minutes unless your policy says otherwise.
 `proof` is a signed statement (a JWS, using Ed25519) holding the website, the time, the level reached and every puzzle answer the visitor's device found. It says nothing about scoring. Changing one character breaks the signature, and the receipt on the ledger fixes its content for good.
 
 ```ts
-import { verifyProof } from "./sentinel-server/index.js"; // sdk/node from our public repository
+import { verifyProof } from "sentinel-captcha"; // npm install sentinel-captcha
 const result = verifyProof(check.proof, { nodeKey: NODE_KEY, site: SITE_KEY }); // contacts nobody
 ```
 
