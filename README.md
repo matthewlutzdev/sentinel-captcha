@@ -78,7 +78,7 @@ sequenceDiagram
 |---|---|
 | [HTML](snippets/page/html.md), [JavaScript](snippets/page/javascript.md), [React](snippets/page/react.md), [Vue](snippets/page/vue.md), [Svelte](snippets/page/svelte.md), [Angular](snippets/page/angular.md) | [Node.js](snippets/server/node-js.md), [Next.js](snippets/server/next-js.md), [PHP](snippets/server/php.md), [Python](snippets/server/python.md), [Ruby](snippets/server/ruby.md), [Go](snippets/server/go.md), [Java](snippets/server/java.md), [C#](snippets/server/csharp.md), [Rust](snippets/server/rust.md), [Elixir](snippets/server/elixir.md), [Perl](snippets/server/perl.md), [cURL](snippets/server/curl.md) |
 
-None of these need a package. If you prefer one, see `sdk/` and `wordpress/`. **None of this is on npm, PyPI, Packagist or crates.io.** Copy the folder you need into your project and import it by its path. A package with a similar name in a registry isn't ours, so don't install one.
+None of these need a package. If you prefer one, see `sdk/` and `wordpress/`. Copy the folder you need into your project and import it by its path. **Never install a package because its name looks like ours.** Only use one that [our website](https://sentinelcaptcha.com/docs/frameworks) links to.
 
 ## Let your AI add it
 

@@ -1,20 +1,83 @@
 {
-  "name": "sentinel-doorcheck",
+  "name": "sentinel-captcha",
   "version": "1.0.0",
-  "private": true,
-  "description": "Finds the forms in your code that a bot could fill in. Runs on your computer, sends nothing.",
+  "description": "Sentinel, a CAPTCHA with one slide and no puzzles: the check for your server, components for React, Vue and Svelte, and a command that finds the forms a bot could fill in.",
+  "keywords": [
+    "captcha",
+    "recaptcha-alternative",
+    "hcaptcha-alternative",
+    "turnstile-alternative",
+    "bot-detection",
+    "spam-protection",
+    "react",
+    "vue",
+    "svelte"
+  ],
+  "homepage": "https://sentinelcaptcha.com",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/matthewlutzdev/sentinel-captcha.git"
+  },
+  "bugs": "https://github.com/matthewlutzdev/sentinel-captcha/issues",
+  "author": "Matthew Lutz (https://matt-lutz.com)",
   "license": "MIT",
   "type": "module",
+  "sideEffects": false,
   "bin": {
+    "sentinel-captcha": "doorcheck/index.mjs",
     "doorcheck": "doorcheck/index.mjs"
   },
+  "exports": {
+    ".": {
+      "types": "./sdk/node/index.d.ts",
+      "default": "./sdk/node/index.js"
+    },
+    "./react": {
+      "types": "./sdk/react/index.d.ts",
+      "default": "./sdk/react/index.js"
+    },
+    "./vue": {
+      "types": "./sdk/vue/index.d.ts",
+      "default": "./sdk/vue/index.js"
+    },
+    "./svelte": {
+      "types": "./sdk/svelte/index.d.ts",
+      "default": "./sdk/svelte/index.js"
+    },
+    "./package.json": "./package.json"
+  },
   "files": [
-    "doorcheck/index.mjs"
+    "doorcheck/index.mjs",
+    "sdk/node",
+    "sdk/react/index.js",
+    "sdk/react/*.d.ts",
+    "sdk/react/package.json",
+    "sdk/vue",
+    "sdk/svelte"
   ],
   "scripts": {
     "test": "node --test doorcheck/test.mjs"
   },
   "engines": {
     "node": ">=20"
+  },
+  "peerDependencies": {
+    "react": ">=19",
+    "svelte": ">=4",
+    "vue": ">=3.3"
+  },
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    },
+    "svelte": {
+      "optional": true
+    },
+    "vue": {
+      "optional": true
+    }
+  },
+  "publishConfig": {
+    "access": "public"
   }
 }

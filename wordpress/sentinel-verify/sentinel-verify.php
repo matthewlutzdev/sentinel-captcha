@@ -2,10 +2,15 @@
 /**
  * Plugin Name: Sentinel Verify
  * Description: Protects WordPress comment, login (including XML-RPC), registration, lost-password and Contact Form 7 forms with Sentinel. Shortcode: [sentinel action="contact"].
- * Version: 0.4.0
+ * Version: 0.4.1
  * Requires at least: 6.0
  * Requires PHP: 7.4
+ * Plugin URI: https://sentinelcaptcha.com/docs/wordpress
+ * Author: Matthew Lutz
+ * Author URI: https://matt-lutz.com
  * License: MIT
+ * License URI: https://opensource.org/license/mit
+ * Text Domain: sentinel-verify
  */
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
@@ -25,7 +30,7 @@ function sentinel_verify_ready() { return sentinel_verify_option( 'site_key' ) &
 
 function sentinel_verify_widget( $action ) {
 	if ( ! sentinel_verify_ready() ) { return ''; }
-	wp_enqueue_script( 'sentinel-widget', sentinel_verify_api() . '/v1/widget.js', array(), null, true );
+	wp_enqueue_script( 'sentinel-widget', sentinel_verify_api() . '/v1/widget.js', array(), null, true ); // phpcs:ignore WordPress.WP.EnqueuedResourceParameters.MissingVersion -- the service sets how long browsers keep it.
 	return '<div class="sentinel" style="margin:0 0 16px" data-size="flexible" data-sitekey="' . esc_attr( sentinel_verify_option( 'site_key' ) ) . '" data-action="' . esc_attr( $action ) . '"></div>';
 }
 /** @return true|WP_Error */
@@ -68,11 +73,13 @@ add_filter( 'authenticate', function ( $user ) {
 }, 98 );
 add_filter( 'authenticate', function ( $user ) {
 	// The interactive sign-in form. XML-RPC is handled above, and REST only takes application passwords.
+	// phpcs:ignore WordPress.Security.NonceVerification.Missing -- a public form of WordPress itself, and only whether a field is there matters.
 	if ( ! isset( $_POST['log'], $_POST['pwd'] ) || ! isset( $GLOBALS['pagenow'] ) || 'wp-login.php' !== $GLOBALS['pagenow'] ) { return $user; }
 	$ok = sentinel_verify_check( 'wp-login' );
 	return is_wp_error( $ok ) ? $ok : $user;
 }, 99 );
 add_filter( 'registration_errors', function ( $errors ) { $ok = sentinel_verify_check( 'wp-register' ); if ( is_wp_error( $ok ) ) { $errors->add( 'sentinel_failed', $ok->get_error_message() ); } return $errors; } );
+// phpcs:ignore WordPress.Security.NonceVerification.Missing -- as above.
 add_action( 'lostpassword_post', function ( $errors ) { if ( ! isset( $_POST['user_login'] ) || is_user_logged_in() ) { return; } $ok = sentinel_verify_check( 'wp-lostpassword' ); if ( is_wp_error( $ok ) ) { $errors->add( 'sentinel_failed', $ok->get_error_message() ); } } );
 add_filter( 'preprocess_comment', function ( $c ) {
 	if ( is_user_logged_in() || ( ! empty( $c['comment_type'] ) && 'comment' !== $c['comment_type'] ) || defined( 'REST_REQUEST' ) ) { return $c; }

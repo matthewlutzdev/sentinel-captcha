@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useImperativeHandle, useRef, type CSSProperties, type Ref } from "react";
-import type { SentinelApi, SentinelOptions } from "./types";
+import type { SentinelApi, SentinelOptions } from "./types.js";
 
 let loading: Promise<SentinelApi> | undefined;
 /**

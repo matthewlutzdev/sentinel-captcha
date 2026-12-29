@@ -1,6 +1,6 @@
 # Framework guides
 
-> The easiest way is the [copy-and-paste code](https://sentinelcaptcha.com/developers), which needs nothing else. If you prefer a ready-made component, copy its folder from `sdk/` in our [public repository](https://github.com/matthewlutzdev/sentinel-captcha) into your project. **None of them are on npm, PyPI, Packagist or crates.io.** A package there with a similar name isn’t ours, so don’t install one.
+> The easiest way is the [copy-and-paste code](https://sentinelcaptcha.com/developers), which needs nothing else. If you prefer a ready-made component, copy its folder from `sdk/` in our [public repository](https://github.com/matthewlutzdev/sentinel-captcha) into your project. **Never install a package because its name looks like ours.** Only use one that this website links to.
 
 ## React
 
