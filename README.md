@@ -26,7 +26,7 @@
 Run this in your project’s folder. It’s free, needs no account, works with any CAPTCHA, and nothing leaves your computer.
 
 ```bash
-npx github:matthewlutzdev/sentinel-captcha#v1.0.0
+npx github:matthewlutzdev/sentinel-captcha#40b4860c18cadcf7bf9f970ad0b3231c57ddd02aa294ac57a8f191a24fa1f48e
 ```
 
 <img src="images/doorcheck.png" width="100%" alt="doorcheck in a terminal, on a sample project: sign-up and password reset are open, login shows Turnstile but nothing checks the answer, and contact goes to Formspree.">
