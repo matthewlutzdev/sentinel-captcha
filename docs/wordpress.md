@@ -14,11 +14,18 @@ Stop spam comments, fake registrations and password guessing on a WordPress site
 | Form | Protected |
 |---|---|
 | Sign-in, registration and lost password | Yes |
+| Password sign-in through XML-RPC, which programs use to skip the sign-in page | Turned off. [Application passwords](https://wordpress.org/documentation/article/application-passwords/) still work |
 | Comments | Yes |
 | Contact Form 7 | Yes, every form |
-| WPForms, Gravity Forms, Elementor Forms | Not yet |
+| WooCommerce, WPForms, Gravity Forms, Elementor Forms | Not yet |
 
 `[sentinel action="contact"]` shows the slider in any other form. It only protects that form if the code that handles it also calls `sentinel_verify_check( 'contact' )`.
+
+**It starts once both keys are saved.** Until then every form goes through as before, and a red message on your admin pages says so.
+
+## If you use the WordPress app or another program
+
+Sign in to it with an application password. In WordPress open **Users** → **Profile** → **Application Passwords**, type a name and press **Add**. Your own password works only on the sign-in page, where the slider is.
 
 ## Try it
 

@@ -1,12 +1,14 @@
 # Framework guides
 
-> The easiest way is the [copy-and-paste code](https://sentinelcaptcha.com/developers), which needs no package. The packages below are in our [public repository](https://github.com/matthewlutzdev/sentinel-captcha) under `sdk/` and haven't been published to npm, PyPI, Packagist or crates.io yet, so for now they install from a local path.
+> The easiest way is the [copy-and-paste code](https://sentinelcaptcha.com/developers), which needs nothing else. If you prefer a ready-made component, copy its folder from `sdk/` in our [public repository](https://github.com/matthewlutzdev/sentinel-captcha) into your project. **None of them are on npm, PyPI, Packagist or crates.io.** A package there with a similar name isn’t ours, so don’t install one.
 
 ## React
 
+Copy `sdk/react` into your project as `sentinel`, next to this file.
+
 ```tsx
 import { useRef, useState } from "react";
-import { Sentinel, type SentinelHandle } from "@sentinel/react";
+import { Sentinel, type SentinelHandle } from "./sentinel";
 
 export function Contact() {
   const widget = useRef<SentinelHandle>(null);
@@ -30,11 +32,11 @@ export function Contact() {
 
 ## Next.js
 
-Use the React component in a client component. Verify in a server action or route handler, and keep `SENTINEL_SECRET` without the `NEXT_PUBLIC_` prefix.
+Use the React component in a client component. Verify in a server action or route handler, and keep `SENTINEL_SECRET` without the `NEXT_PUBLIC_` prefix. Copy `sdk/node` into your project as `sentinel-server`, next to this file.
 
 ```tsx
 "use server";
-import { Sentinel } from "@sentinel/node";
+import { Sentinel } from "./sentinel-server/index.js";
 
 const sentinel = new Sentinel({ secret: process.env.SENTINEL_SECRET! });
 
@@ -46,10 +48,12 @@ export async function send(form: FormData) {
 
 ## Vue
 
+Copy `sdk/vue` into your project as `sentinel`, next to this file.
+
 ```vue
 <script setup>
 import { ref } from "vue";
-import { Sentinel } from "@sentinel/vue";
+import { Sentinel } from "./sentinel/index.js";
 const token = ref("");
 </script>
 
@@ -63,9 +67,11 @@ const token = ref("");
 
 ## Svelte
 
+Copy `sdk/svelte` into your project as `sentinel`, next to this file.
+
 ```svelte
 <script>
-  import { sentinel } from "@sentinel/svelte";
+  import { sentinel } from "./sentinel/index.js";
   let token = "";
 </script>
 

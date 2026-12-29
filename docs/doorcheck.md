@@ -5,10 +5,10 @@
 You need [Node.js](https://nodejs.org) 20 or newer. Open a terminal in your project’s folder and run:
 
 ```bash
-npx github:matthewlutzdev/sentinel-captcha
+npx github:matthewlutzdev/sentinel-captcha#v1.0.0
 ```
 
-You don’t need an account, and nothing leaves your computer.
+You don’t need an account, and nothing leaves your computer. The `#v1.0.0` runs that exact release, so later changes to the project never run on your computer unless you choose them.
 
 ## What it tells you
 
@@ -27,7 +27,7 @@ It also warns you when the name of a variable says that a secret is sent to ever
 This prints instructions you can paste into Cursor, Claude Code, Lovable or another assistant:
 
 ```bash
-npx github:matthewlutzdev/sentinel-captcha --prompt
+npx github:matthewlutzdev/sentinel-captcha#v1.0.0 --prompt
 ```
 
 They tell it to check the answer on your server, and never to ask you for a secret key.
@@ -37,7 +37,7 @@ They tell it to check the answer on your server, and never to ask you for a secr
 With `--ci` the command fails when a door is open, so you hear about it before a new form goes live:
 
 ```bash
-npx github:matthewlutzdev/sentinel-captcha --ci
+npx github:matthewlutzdev/sentinel-captcha#v1.0.0 --ci
 ```
 
 `--json` gives the result as data.

@@ -71,7 +71,12 @@ impl Client {
             .into();
         Self { secret: secret.into(), url: "https://api.sentinelcaptcha.com".into(), fail_open: false, agent }
     }
+    /// Panics unless the address starts with https://, so the secret is never sent unencrypted. Plain http works on this same machine only.
     pub fn api_url(mut self, url: &str) -> Self {
+        let (low, local) = (url.to_lowercase(), ["localhost", "127.0.0.1", "[::1]"]);
+        let host = low.strip_prefix("http://").and_then(|r| r.split('/').next()).unwrap_or("");
+        let ok = low.starts_with("https://") || local.iter().any(|h| host.strip_prefix(h).is_some_and(|p| p.is_empty() || (p.starts_with(':') && p[1..].bytes().all(|b| b.is_ascii_digit()))));
+        assert!(ok, "sentinel: api_url must start with https://");
         self.url = url.trim_end_matches('/').into();
         self
     }

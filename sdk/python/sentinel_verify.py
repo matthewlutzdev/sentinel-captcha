@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import re
 import urllib.error
 import urllib.request
 import uuid
@@ -24,6 +25,8 @@ class Sentinel:
     def __init__(self, secret: str, api_url: str = "https://api.sentinelcaptcha.com", timeout: float = 5.0, fail_open: bool = False):
         if not secret:
             raise ValueError("secret is required")
+        if not re.match(r"https://|http://(localhost|127\.0\.0\.1|\[::1\])(:\d+)?(/|$)", api_url, re.I):
+            raise ValueError("api_url must start with https://")
         self._secret, self._api, self._timeout, self._fail_open = secret, api_url.rstrip("/"), timeout, fail_open
 
     def verify(self, token: Optional[str], *, action: Optional[str] = None, hostname: Optional[str] = None, min_level: int = 1, min_score: Optional[int] = None) -> Result:

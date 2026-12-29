@@ -89,8 +89,8 @@ Your server sends the token and your secret to the API. Do this every time: the 
 
 ```bash
 curl https://api.sentinelcaptcha.com/v1/siteverify \
-  -d secret=YOUR_SECRET \
-  -d response=TOKEN_FROM_THE_FORM
+  --data-urlencode "secret=$SENTINEL_SECRET" \
+  --data-urlencode "response=$TOKEN"
 ```
 
 ## Minimum passing score
@@ -99,9 +99,9 @@ Every answer has a `score` from 0 to 100, in steps of ten. Higher is better. Sen
 
 ```bash
 curl https://api.sentinelcaptcha.com/v1/siteverify \
-  -d secret=YOUR_SECRET \
-  -d response=TOKEN_FROM_THE_FORM \
-  -d min_score=70
+  --data-urlencode "secret=$SENTINEL_SECRET" \
+  --data-urlencode "response=$TOKEN" \
+  --data-urlencode "min_score=70"
 ```
 
 | `min_score` | Effect | Suits |

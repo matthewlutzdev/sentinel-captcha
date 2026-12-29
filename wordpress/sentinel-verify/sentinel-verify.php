@@ -1,8 +1,8 @@
 <?php
 /**
  * Plugin Name: Sentinel Verify
- * Description: Protects WordPress comment, login, registration, lost-password and Contact Form 7 forms with Sentinel. Shortcode: [sentinel action="contact"].
- * Version: 0.3.0
+ * Description: Protects WordPress comment, login (including XML-RPC), registration, lost-password and Contact Form 7 forms with Sentinel. Shortcode: [sentinel action="contact"].
+ * Version: 0.4.0
  * Requires at least: 6.0
  * Requires PHP: 7.4
  * License: MIT
@@ -16,7 +16,11 @@ function sentinel_verify_option( $key, $default = '' ) {
 	$o = get_option( 'sentinel_verify', array() );
 	return isset( $o[ $key ] ) && '' !== $o[ $key ] ? $o[ $key ] : $default;
 }
-function sentinel_verify_api() { return untrailingslashit( sentinel_verify_option( 'api_url', 'https://api.sentinelcaptcha.com' ) ); }
+/** Always https, whatever was saved or defined, because the secret is sent there. */
+function sentinel_verify_api() {
+	$url = trim( (string) sentinel_verify_option( 'api_url' ) );
+	return preg_match( '#^https?://[^\s/]#i', $url ) ? untrailingslashit( preg_replace( '#^http://#i', 'https://', $url ) ) : 'https://api.sentinelcaptcha.com';
+}
 function sentinel_verify_ready() { return sentinel_verify_option( 'site_key' ) && sentinel_verify_option( 'secret' ); }
 
 function sentinel_verify_widget( $action ) {
@@ -33,6 +37,7 @@ function sentinel_verify_check( $action ) {
 	if ( '' === $token ) { return $denied; }
 	$res = wp_remote_post( sentinel_verify_api() . '/v1/siteverify', array(
 		'timeout' => 5,
+		'redirection' => 0, // the secret goes to this address and nowhere else
 		'headers' => array( 'Content-Type' => 'application/json' ),
 		'body'    => wp_json_encode( array( 'secret' => sentinel_verify_option( 'secret' ), 'response' => $token, 'action' => $action, 'idempotency_key' => wp_generate_uuid4() ) ),
 	) );
@@ -51,8 +56,18 @@ add_action( 'register_form', function () { echo sentinel_verify_widget( 'wp-regi
 add_action( 'lostpassword_form', function () { echo sentinel_verify_widget( 'wp-lostpassword' ); } ); // phpcs:ignore WordPress.Security.EscapeOutput
 add_filter( 'comment_form_submit_field', function ( $field ) { return ( is_user_logged_in() ? '' : sentinel_verify_widget( 'wp-comment' ) ) . $field; } );
 
+// XML-RPC has no page to show the slider on, so an account's own password never works there. Otherwise a program could guess it there instead.
+// Application passwords still work: WordPress makes them, and they're far too long to guess. A right and a wrong password get the same answer.
+$GLOBALS['sentinel_verify_app_user'] = 0;
+add_action( 'application_password_did_authenticate', function ( $user ) { $GLOBALS['sentinel_verify_app_user'] = $user->ID; } );
 add_filter( 'authenticate', function ( $user ) {
-	// Only the interactive login form: XML-RPC, REST and application passwords have no widget to fill in.
+	$by_app = $GLOBALS['sentinel_verify_app_user']; $GLOBALS['sentinel_verify_app_user'] = 0; // one request can hold many sign-ins
+	if ( ! defined( 'XMLRPC_REQUEST' ) || ! XMLRPC_REQUEST || ! sentinel_verify_ready() ) { return $user; }
+	if ( $user instanceof WP_User && $by_app === $user->ID ) { return $user; }
+	return new WP_Error( 'sentinel_xmlrpc', __( 'Use an application password here. Your own password only works on the sign-in page.', 'sentinel-verify' ) );
+}, 98 );
+add_filter( 'authenticate', function ( $user ) {
+	// The interactive sign-in form. XML-RPC is handled above, and REST only takes application passwords.
 	if ( ! isset( $_POST['log'], $_POST['pwd'] ) || ! isset( $GLOBALS['pagenow'] ) || 'wp-login.php' !== $GLOBALS['pagenow'] ) { return $user; }
 	$ok = sentinel_verify_check( 'wp-login' );
 	return is_wp_error( $ok ) ? $ok : $user;
@@ -84,14 +99,34 @@ add_filter( 'wpcf7_spam', function ( $spam, $submission = null ) {
 }, 9, 2 );
 add_filter( 'wpcf7_display_message', function ( $message, $status ) { return 'spam' === $status && sentinel_verify_ready() ? __( 'Please slide to verify, then send again.', 'sentinel-verify' ) : $message; }, 10, 2 );
 
+// Without both keys nothing is checked, so say so on every admin page until it's fixed.
+add_action( 'admin_notices', function () {
+	if ( ! current_user_can( 'manage_options' ) ) { return; }
+	$missing = array_filter( array( sentinel_verify_option( 'site_key' ) ? '' : __( 'site key', 'sentinel-verify' ), sentinel_verify_option( 'secret' ) ? '' : __( 'secret', 'sentinel-verify' ) ) );
+	if ( $missing ) {
+		/* translators: %s: what is missing, such as "site key and secret" */
+		$text = sprintf( __( 'Your forms are not protected. Sentinel needs your %s, and lets every form through until it has them.', 'sentinel-verify' ), implode( __( ' and ', 'sentinel-verify' ), $missing ) );
+		echo '<div class="notice notice-error"><p><strong>' . esc_html( $text ) . '</strong> <a href="' . esc_url( admin_url( 'options-general.php?page=sentinel-verify' ) ) . '">' . esc_html__( 'Finish setting up Sentinel', 'sentinel-verify' ) . '</a></p></div>';
+	}
+	$url = (string) sentinel_verify_option( 'api_url' );
+	if ( '' !== $url && 0 !== stripos( $url, 'https://' ) ) {
+		echo '<div class="notice notice-warning"><p>' . esc_html( sprintf( /* translators: %s: a web address */ __( 'Sentinel’s API address has to start with https://, so your secret is never sent unencrypted. %s is used instead.', 'sentinel-verify' ), sentinel_verify_api() ) ) . '</p></div>';
+	}
+} );
+
 add_action( 'admin_menu', function () { add_options_page( 'Sentinel', 'Sentinel', 'manage_options', 'sentinel-verify', 'sentinel_verify_page' ); } );
 add_action( 'admin_init', function () {
 	register_setting( 'sentinel_verify', 'sentinel_verify', array( 'sanitize_callback' => function ( $in ) {
 		$old = get_option( 'sentinel_verify', array() );
+		$url = trim( (string) ( $in['api_url'] ?? '' ) );
+		if ( '' !== $url && ( 0 !== stripos( $url, 'https://' ) || ! wp_http_validate_url( $url ) ) ) {
+			add_settings_error( 'sentinel_verify', 'api_url', __( 'The API URL was not saved. It has to start with https://, so your secret is never sent unencrypted.', 'sentinel-verify' ) );
+			$url = 0 === stripos( (string) ( $old['api_url'] ?? '' ), 'https://' ) ? $old['api_url'] : '';
+		}
 		return array(
 			'site_key'  => sanitize_text_field( $in['site_key'] ?? '' ),
 			'secret'    => ! empty( $in['secret'] ) ? sanitize_text_field( $in['secret'] ) : ( $old['secret'] ?? '' ),
-			'api_url'   => esc_url_raw( $in['api_url'] ?? '' ),
+			'api_url'   => esc_url_raw( $url, array( 'https' ) ),
 			'fail_mode' => 'open' === ( $in['fail_mode'] ?? '' ) ? 'open' : 'closed',
 		);
 	} ) );
@@ -102,7 +137,7 @@ function sentinel_verify_page() {
 	<table class="form-table">
 		<tr><th><label for="sk">Site key</label></th><td><input id="sk" class="regular-text" name="sentinel_verify[site_key]" value="<?php echo esc_attr( sentinel_verify_option( 'site_key' ) ); ?>"></td></tr>
 		<tr><th><label for="ss">Secret</label></th><td><input id="ss" type="password" autocomplete="off" class="regular-text" name="sentinel_verify[secret]" placeholder="<?php echo sentinel_verify_option( 'secret' ) ? 'Saved. Leave blank to keep it.' : ''; ?>"><p class="description">Or define SENTINEL_SECRET in wp-config.php.</p></td></tr>
-		<tr><th><label for="au">API URL</label></th><td><input id="au" class="regular-text" name="sentinel_verify[api_url]" value="<?php echo esc_attr( sentinel_verify_option( 'api_url' ) ); ?>" placeholder="https://api.sentinelcaptcha.com"></td></tr>
+		<tr><th><label for="au">API URL</label></th><td><input id="au" type="url" pattern="https://.+" class="regular-text" name="sentinel_verify[api_url]" value="<?php echo esc_attr( sentinel_verify_option( 'api_url' ) ); ?>" placeholder="https://api.sentinelcaptcha.com"></td></tr>
 		<tr><th><label for="fm">If Sentinel is unreachable</label></th><td><select id="fm" name="sentinel_verify[fail_mode]"><option value="closed">Block the form</option><option value="open" <?php selected( sentinel_verify_option( 'fail_mode' ), 'open' ); ?>>Let the form through</option></select></td></tr>
 	</table><?php submit_button(); ?></form></div>
 <?php }

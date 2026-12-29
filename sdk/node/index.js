@@ -10,6 +10,7 @@ export class Sentinel {
   constructor({ secret, apiUrl = "https://api.sentinelcaptcha.com", timeoutMs = 5000, failMode = "closed" }) {
     if (typeof window !== "undefined" && typeof document !== "undefined") throw new Error("Sentinel: never use the secret in a browser");
     if (!secret) throw new Error("Sentinel: secret is required");
+    if (!/^https:\/\/|^http:\/\/(localhost|127\.0\.0\.1|\[::1\])(:\d+)?(\/|$)/i.test(apiUrl)) throw new Error("Sentinel: apiUrl must start with https://");
     this.#secret = secret; this.#api = apiUrl.replace(/\/$/, ""); this.#timeout = timeoutMs; this.#failMode = failMode;
   }
   /**

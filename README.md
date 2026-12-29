@@ -26,7 +26,7 @@
 Run this in your project’s folder. It’s free, needs no account, works with any CAPTCHA, and nothing leaves your computer.
 
 ```bash
-npx github:matthewlutzdev/sentinel-captcha
+npx github:matthewlutzdev/sentinel-captcha#v1.0.0
 ```
 
 <img src="images/doorcheck.png" width="100%" alt="doorcheck in a terminal, on a sample project: sign-up and password reset are open, login shows Turnstile but nothing checks the answer, and contact goes to Formspree.">
@@ -48,8 +48,9 @@ Add `--prompt` for instructions your AI assistant can follow, or `--ci` to catch
 
 ```bash
 curl https://api.sentinelcaptcha.com/v1/siteverify \
-  -H "Content-Type: application/json" \
-  -d '{"secret":"YOUR_SECRET","response":"TOKEN_FROM_THE_FORM","action":"signup"}'
+  --data-urlencode "secret=$SENTINEL_SECRET" \
+  --data-urlencode "response=$TOKEN" \
+  --data-urlencode "action=signup"
 ```
 
 Continue only if the answer has `"success": true`.
@@ -77,7 +78,7 @@ sequenceDiagram
 |---|---|
 | [HTML](snippets/page/html.md), [JavaScript](snippets/page/javascript.md), [React](snippets/page/react.md), [Vue](snippets/page/vue.md), [Svelte](snippets/page/svelte.md), [Angular](snippets/page/angular.md) | [Node.js](snippets/server/node-js.md), [Next.js](snippets/server/next-js.md), [PHP](snippets/server/php.md), [Python](snippets/server/python.md), [Ruby](snippets/server/ruby.md), [Go](snippets/server/go.md), [Java](snippets/server/java.md), [C#](snippets/server/csharp.md), [Rust](snippets/server/rust.md), [Elixir](snippets/server/elixir.md), [Perl](snippets/server/perl.md), [cURL](snippets/server/curl.md) |
 
-None of these need a package. If you prefer one, see `sdk/` and `wordpress/`. **These packages aren't on npm, PyPI, Packagist or crates.io.** Copy the folder you need into your project. A package with a similar name in a registry isn't ours, so don't install one.
+None of these need a package. If you prefer one, see `sdk/` and `wordpress/`. **None of this is on npm, PyPI, Packagist or crates.io.** Copy the folder you need into your project and import it by its path. A package with a similar name in a registry isn't ours, so don't install one.
 
 ## Let your AI add it
 

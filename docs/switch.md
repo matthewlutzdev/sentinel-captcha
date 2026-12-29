@@ -28,8 +28,8 @@ Read `sentinel-response` instead of the old field, and send it with your Sentine
 
 ```bash
 curl https://api.sentinelcaptcha.com/v1/siteverify \
-  -d secret=YOUR_SECRET \
-  -d response=TOKEN_FROM_THE_FORM
+  --data-urlencode "secret=$SENTINEL_SECRET" \
+  --data-urlencode "response=$TOKEN"
 ```
 
 The answer is JSON with `"success": true` or `false`, so most existing code only needs the new address, field and secret. Ready-made code for your language is in the [framework guides](frameworks.md).

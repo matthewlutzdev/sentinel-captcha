@@ -33,9 +33,12 @@ Redeems a token. Call it from your server only. It accepts JSON or form-encoded 
 
 ```bash
 curl https://api.sentinelcaptcha.com/v1/siteverify \
-  -H "Content-Type: application/json" \
-  -d '{"secret":"YOUR_SECRET","response":"TOKEN","action":"signup"}'
+  --data-urlencode "secret=$SENTINEL_SECRET" \
+  --data-urlencode "response=$TOKEN" \
+  --data-urlencode "action=signup"
 ```
+
+The body can be JSON or an ordinary form. Build it with a JSON encoder or `--data-urlencode`, never by joining text: the token comes from the visitor. A JSON body that names a field twice is refused with status 400.
 
 ### Success
 
@@ -81,7 +84,7 @@ Tokens last five minutes unless your policy says otherwise.
 `proof` is a signed statement (a JWS, using Ed25519) holding the website, the time, the level reached and every puzzle answer the visitor's device found. It says nothing about scoring. Changing one character breaks the signature, and the receipt on the ledger fixes its content for good.
 
 ```ts
-import { verifyProof } from "@sentinel/node";
+import { verifyProof } from "./sentinel-server/index.js"; // sdk/node from our public repository
 const result = verifyProof(check.proof, { nodeKey: NODE_KEY, site: SITE_KEY }); // contacts nobody
 ```
 

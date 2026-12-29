@@ -10,6 +10,7 @@ import (
 	"errors"
 	"io"
 	"net/http"
+	"regexp"
 	"strings"
 	"time"
 )
@@ -52,12 +53,18 @@ type Result struct {
 	Unavailable bool     `json:"-"` // Sentinel could not be reached; FailOpen decided Success
 }
 
+// The secret is only ever sent encrypted, or to this same machine.
+var safeURL = regexp.MustCompile(`(?i)^https://|^http://(localhost|127\.0\.0\.1|\[::1\])(:\d+)?(/|$)`)
+
 var defaultHTTP = &http.Client{Timeout: 5 * time.Second}
 
 // Verify reports a failed check in Result, not as an error. The error is for misuse, such as a missing secret.
 func (c *Client) Verify(ctx context.Context, token string, want Expect) (Result, error) {
 	if c.Secret == "" {
 		return Result{}, errors.New("sentinel: secret is required")
+	}
+	if c.APIURL != "" && !safeURL.MatchString(c.APIURL) {
+		return Result{}, errors.New("sentinel: APIURL must start with https://")
 	}
 	if token == "" {
 		return Result{Errors: []string{"missing-input-response"}}, nil

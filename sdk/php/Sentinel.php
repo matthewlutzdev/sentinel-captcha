@@ -15,6 +15,9 @@ final class Sentinel
         if ($secret === '') {
             throw new \InvalidArgumentException('secret is required');
         }
+        if (!preg_match('~^https://|^http://(localhost|127\.0\.0\.1|\[::1\])(:\d+)?(/|$)~i', $apiUrl)) {
+            throw new \InvalidArgumentException('apiUrl must start with https://');
+        }
     }
 
     /** @return array{success: bool, errors: list<string>, unavailable: bool, data: array<string, mixed>} An empty token always fails, even with failOpen. */

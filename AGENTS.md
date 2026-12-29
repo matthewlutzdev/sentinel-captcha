@@ -54,4 +54,4 @@ Full documentation in plain text: https://sentinelcaptcha.com/llms-full.txt
 - `docs/api.md`: every field and answer of `/v1/siteverify`.
 - `docs/errors.md`: what each error code means.
 - `docs/testing.md`: keys that always pass or always fail.
-- `sdk/`: optional packages. **These packages aren't on npm, PyPI, Packagist or crates.io.** Copy the folder you need into your project. A package with a similar name in a registry isn't ours, so don't install one.
+- `sdk/`: optional packages. **None of this is on npm, PyPI, Packagist or crates.io.** Copy the folder you need into your project and import it by its path. A package with a similar name in a registry isn't ours, so don't install one.
