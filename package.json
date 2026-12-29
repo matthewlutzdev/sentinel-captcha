@@ -1,6 +1,6 @@
 {
   "name": "sentinel-captcha",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Sentinel, a CAPTCHA with one slide and no puzzles: the check for your server, components for React, Vue and Svelte, and a command that finds the forms a bot could fill in.",
   "keywords": [
     "captcha",
@@ -19,7 +19,7 @@
     "url": "git+https://github.com/matthewlutzdev/sentinel-captcha.git"
   },
   "bugs": "https://github.com/matthewlutzdev/sentinel-captcha/issues",
-  "author": "Matthew Lutz (https://matt-lutz.com)",
+  "author": "Matthew Lutz <root@matt-lutz.com> (https://matt-lutz.com)",
   "license": "MIT",
   "type": "module",
   "sideEffects": false,
