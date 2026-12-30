@@ -1,14 +1,14 @@
 === Sentinel Verify ===
 Contributors: mattlutz
-Tags: captcha, spam, login, comments, contact form 7
+Tags: captcha, spam, woocommerce, wpforms, contact form 7
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.4.1
+Stable tag: 0.5.0
 License: MIT
 License URI: https://opensource.org/license/mit
 
-A CAPTCHA with one slide and no puzzles, for sign-in, registration, comments and Contact Form 7.
+A CAPTCHA with one slide and no puzzles, for sign-in, comments, Contact Form 7, WPForms and WooCommerce accounts.
 
 == Description ==
 
@@ -18,7 +18,8 @@ It protects:
 
 * Sign-in, registration and lost password
 * Comments
-* Every Contact Form 7 form
+* Every Contact Form 7 and WPForms form
+* WooCommerce sign-in, registration and lost password. Paying at the checkout is not covered
 * Password guessing through XML-RPC. Application passwords still work there
 
 `[sentinel action="contact"]` shows the slider in another form. It only protects that form if the code that handles it also calls `sentinel_verify_check( 'contact' )`.
@@ -56,11 +57,20 @@ Yes. Define `SENTINEL_SITE_KEY` and `SENTINEL_SECRET` in `wp-config.php`.
 
 You choose under Settings, then Sentinel: hold the form back, which is the default, or let it through.
 
+= The slider doesn't show on my shop's sign-in form =
+
+Some themes use their own form. Turn WooCommerce off under Settings, then Sentinel, so your customers can sign in.
+
 = I locked myself out =
 
 Rename the plugin's folder to turn it off.
 
 == Changelog ==
+
+= 0.5.0 =
+* Protects WPForms, and signing in, registering and lost password in WooCommerce.
+* Fixes lost password on the WooCommerce account page, which was refused because the slider was missing there.
+* A switch to leave WooCommerce or WPForms out.
 
 = 0.4.1 =
 * A description of what is sent to Sentinel, and details for the plugin directory.

@@ -1,8 +1,8 @@
 <?php
 /**
  * Plugin Name: Sentinel Verify
- * Description: Protects WordPress comment, login (including XML-RPC), registration, lost-password and Contact Form 7 forms with Sentinel. Shortcode: [sentinel action="contact"].
- * Version: 0.4.1
+ * Description: Protects WordPress comment, login (including XML-RPC), registration and lost-password forms, Contact Form 7, WPForms, and WooCommerce accounts with Sentinel. Shortcode: [sentinel action="contact"].
+ * Version: 0.5.0
  * Requires at least: 6.0
  * Requires PHP: 7.4
  * Plugin URI: https://sentinelcaptcha.com/docs/wordpress
@@ -27,6 +27,9 @@ function sentinel_verify_api() {
 	return preg_match( '#^https?://[^\s/]#i', $url ) ? untrailingslashit( preg_replace( '#^http://#i', 'https://', $url ) ) : 'https://api.sentinelcaptcha.com';
 }
 function sentinel_verify_ready() { return sentinel_verify_option( 'site_key' ) && sentinel_verify_option( 'secret' ); }
+
+/** WooCommerce and WPForms can each be left out, for a theme whose own form has no place for the slider. */
+function sentinel_verify_covers( $what ) { return sentinel_verify_ready() && 'off' !== sentinel_verify_option( $what, 'on' ); }
 
 function sentinel_verify_widget( $action ) {
 	if ( ! sentinel_verify_ready() ) { return ''; }
@@ -80,7 +83,7 @@ add_filter( 'authenticate', function ( $user ) {
 }, 99 );
 add_filter( 'registration_errors', function ( $errors ) { $ok = sentinel_verify_check( 'wp-register' ); if ( is_wp_error( $ok ) ) { $errors->add( 'sentinel_failed', $ok->get_error_message() ); } return $errors; } );
 // phpcs:ignore WordPress.Security.NonceVerification.Missing -- as above.
-add_action( 'lostpassword_post', function ( $errors ) { if ( ! isset( $_POST['user_login'] ) || is_user_logged_in() ) { return; } $ok = sentinel_verify_check( 'wp-lostpassword' ); if ( is_wp_error( $ok ) ) { $errors->add( 'sentinel_failed', $ok->get_error_message() ); } } );
+add_action( 'lostpassword_post', function ( $errors ) { if ( ! isset( $_POST['user_login'] ) || is_user_logged_in() || ( isset( $_POST['wc_reset_password'] ) && ! ( isset( $GLOBALS['pagenow'] ) && 'wp-login.php' === $GLOBALS['pagenow'] ) && ! sentinel_verify_covers( 'woocommerce' ) ) ) { return; } $ok = sentinel_verify_check( 'wp-lostpassword' ); if ( is_wp_error( $ok ) ) { $errors->add( 'sentinel_failed', $ok->get_error_message() ); } } );
 add_filter( 'preprocess_comment', function ( $c ) {
 	if ( is_user_logged_in() || ( ! empty( $c['comment_type'] ) && 'comment' !== $c['comment_type'] ) || defined( 'REST_REQUEST' ) ) { return $c; }
 	$ok = sentinel_verify_check( 'wp-comment' );
@@ -105,6 +108,33 @@ add_filter( 'wpcf7_spam', function ( $spam, $submission = null ) {
 	return true;
 }, 9, 2 );
 add_filter( 'wpcf7_display_message', function ( $message, $status ) { return 'spam' === $status && sentinel_verify_ready() ? __( 'Please slide to verify, then send again.', 'sentinel-verify' ) : $message; }, 10, 2 );
+
+// WPForms: the slider goes above the send button. It's only asked about once everything else is filled in right, because a token works once.
+add_action( 'wpforms_display_submit_before', function () {
+	if ( ! sentinel_verify_covers( 'wpforms' ) ) { return; }
+	echo sentinel_verify_widget( 'wp-contact' ); // phpcs:ignore WordPress.Security.EscapeOutput
+	wp_add_inline_script( 'sentinel-widget', "window.jQuery&&jQuery(document).on('wpformsAjaxSubmitFailed wpformsAjaxSubmitError',function(e,j){if(j&&j.data&&j.data.errors&&j.data.errors.field)return;var s=e.target.querySelector&&e.target.querySelector('.sentinel');if(s&&window.sentinel)window.sentinel.reset(s.dataset.sentinelId)})" );
+} );
+add_filter( 'wpforms_process_initial_errors', function ( $errors, $form ) {
+	if ( ! sentinel_verify_covers( 'wpforms' ) || ! isset( $form['id'] ) || ! empty( $errors[ $form['id'] ] ) ) { return $errors; }
+	$ok = sentinel_verify_check( 'wp-contact' );
+	if ( is_wp_error( $ok ) ) { $errors[ $form['id'] ]['footer'] = esc_html( $ok->get_error_message() ); }
+	return $errors;
+}, 99, 2 );
+
+// WooCommerce: signing in, registering and lost password on the account page, and signing in at the checkout. Paying itself is not covered.
+foreach ( array( 'woocommerce_login_form' => 'wp-login', 'woocommerce_register_form' => 'wp-register', 'woocommerce_lostpassword_form' => 'wp-lostpassword' ) as $sentinel_hook => $sentinel_action ) {
+	add_action( $sentinel_hook, function () use ( $sentinel_action ) { if ( sentinel_verify_covers( 'woocommerce' ) ) { echo sentinel_verify_widget( $sentinel_action ); } } ); // phpcs:ignore WordPress.Security.EscapeOutput
+}
+unset( $sentinel_hook, $sentinel_action );
+function sentinel_verify_woo( $errors, $action ) {
+	if ( ! sentinel_verify_covers( 'woocommerce' ) || ! is_wp_error( $errors ) || $errors->has_errors() ) { return $errors; }
+	$ok = sentinel_verify_check( $action );
+	if ( is_wp_error( $ok ) ) { $errors->add( 'sentinel_failed', $ok->get_error_message() ); }
+	return $errors;
+}
+add_filter( 'woocommerce_process_login_errors', function ( $errors ) { return sentinel_verify_woo( $errors, 'wp-login' ); }, 99 );
+add_filter( 'woocommerce_process_registration_errors', function ( $errors ) { return sentinel_verify_woo( $errors, 'wp-register' ); }, 99 );
 
 // Without both keys nothing is checked, so say so on every admin page until it's fixed.
 add_action( 'admin_notices', function () {
@@ -135,6 +165,9 @@ add_action( 'admin_init', function () {
 			'secret'    => ! empty( $in['secret'] ) ? sanitize_text_field( $in['secret'] ) : ( $old['secret'] ?? '' ),
 			'api_url'   => esc_url_raw( $url, array( 'https' ) ),
 			'fail_mode' => 'open' === ( $in['fail_mode'] ?? '' ) ? 'open' : 'closed',
+			// A box that wasn't on the page changes nothing.
+			'woocommerce' => isset( $in['woocommerce'] ) ? ( 'off' === $in['woocommerce'] ? 'off' : 'on' ) : ( $old['woocommerce'] ?? 'on' ),
+			'wpforms'     => isset( $in['wpforms'] ) ? ( 'off' === $in['wpforms'] ? 'off' : 'on' ) : ( $old['wpforms'] ?? 'on' ),
 		);
 	} ) );
 } );
@@ -146,5 +179,8 @@ function sentinel_verify_page() {
 		<tr><th><label for="ss">Secret</label></th><td><input id="ss" type="password" autocomplete="off" class="regular-text" name="sentinel_verify[secret]" placeholder="<?php echo sentinel_verify_option( 'secret' ) ? 'Saved. Leave blank to keep it.' : ''; ?>"><p class="description">Or define SENTINEL_SECRET in wp-config.php.</p></td></tr>
 		<tr><th><label for="au">API URL</label></th><td><input id="au" type="url" pattern="https://.+" class="regular-text" name="sentinel_verify[api_url]" value="<?php echo esc_attr( sentinel_verify_option( 'api_url' ) ); ?>" placeholder="https://api.sentinelcaptcha.com"></td></tr>
 		<tr><th><label for="fm">If Sentinel is unreachable</label></th><td><select id="fm" name="sentinel_verify[fail_mode]"><option value="closed">Block the form</option><option value="open" <?php selected( sentinel_verify_option( 'fail_mode' ), 'open' ); ?>>Let the form through</option></select></td></tr>
+		<?php foreach ( array( 'woocommerce' => array( 'WooCommerce', class_exists( 'WooCommerce' ), __( 'Signing in, registering and lost password. Turn it off if your theme has its own sign-in form and the slider doesn’t show there.', 'sentinel-verify' ) ), 'wpforms' => array( 'WPForms', function_exists( 'wpforms' ), __( 'Every form.', 'sentinel-verify' ) ) ) as $sentinel_key => $sentinel_row ) { if ( ! $sentinel_row[1] ) { continue; } ?>
+		<tr><th><label for="<?php echo esc_attr( 'sentinel-' . $sentinel_key ); ?>"><?php echo esc_html( $sentinel_row[0] ); ?></label></th><td><select id="<?php echo esc_attr( 'sentinel-' . $sentinel_key ); ?>" name="sentinel_verify[<?php echo esc_attr( $sentinel_key ); ?>]"><option value="on"><?php esc_html_e( 'Protected', 'sentinel-verify' ); ?></option><option value="off" <?php selected( sentinel_verify_option( $sentinel_key, 'on' ), 'off' ); ?>><?php esc_html_e( 'Not protected', 'sentinel-verify' ); ?></option></select><p class="description"><?php echo esc_html( $sentinel_row[2] ); ?></p></td></tr>
+		<?php } ?>
 	</table><?php submit_button(); ?></form></div>
 <?php }

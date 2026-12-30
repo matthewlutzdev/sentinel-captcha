@@ -17,7 +17,13 @@ Stop spam comments, fake registrations and password guessing on a WordPress site
 | Password sign-in through XML-RPC, which programs use to skip the sign-in page | Turned off. [Application passwords](https://wordpress.org/documentation/article/application-passwords/) still work |
 | Comments | Yes |
 | Contact Form 7 | Yes, every form |
-| WooCommerce, WPForms, Gravity Forms, Elementor Forms | Not yet |
+| WPForms | Yes, every form. Tested with the free version |
+| WooCommerce sign-in, registration and lost password | Yes, including sign-in at the checkout |
+| WooCommerce checkout itself, Gravity Forms, Elementor Forms | Not yet |
+
+Each of the two can be turned off under **Settings** → **Sentinel**. Do that for WooCommerce if your theme has its own sign-in form and the slider doesn't show there, because customers couldn't sign in otherwise.
+
+**On WooCommerce, update to version 0.5.0.** Older versions didn't check the shop's own sign-in form, and refused its lost password form because the slider was missing there.
 
 `[sentinel action="contact"]` shows the slider in any other form. It only protects that form if the code that handles it also calls `sentinel_verify_check( 'contact' )`.
 
