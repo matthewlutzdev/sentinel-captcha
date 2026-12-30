@@ -18,11 +18,12 @@ Stop spam comments, fake registrations and password guessing on a WordPress site
 | Comments | Yes |
 | Contact Form 7 | Yes, every form |
 | WPForms | Yes, every form. Tested with the free version |
+| Ninja Forms | Yes, every form. Tested with the free version |
 | Fluent Forms | Yes, except conversational forms. Tested with the free version |
 | Forminator | Yes, every form. Polls and quizzes are left out. Tested with the free version |
 | WooCommerce sign-in, registration and lost password | Yes, including sign-in at the checkout |
 | WooCommerce payments | Once you turn it on. See below |
-| Gravity Forms, Elementor Forms, Ninja Forms | Not yet |
+| Gravity Forms, Elementor Forms | Not yet |
 
 Each plugin can be turned off under **Settings** → **Sentinel**. If one of your forms takes payments, send a test payment first, because we haven't tested those. Turn WooCommerce off if your theme has its own sign-in form and the slider doesn't show there, because customers couldn't sign in otherwise.
 

@@ -4,7 +4,7 @@ Tags: captcha, spam, woocommerce, wpforms, contact form 7
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.7.0
+Stable tag: 0.8.0
 License: MIT
 License URI: https://opensource.org/license/mit
 
@@ -18,7 +18,7 @@ It protects:
 
 * Sign-in, registration and lost password
 * Comments
-* Every form made with Contact Form 7, WPForms, Fluent Forms or Forminator. Fluent's conversational forms are left out, and forms that take payments haven't been tested
+* Every form made with Contact Form 7, WPForms, Ninja Forms, Fluent Forms or Forminator. Fluent's conversational forms are left out, and forms that take payments haven't been tested
 * WooCommerce sign-in, registration and lost password
 * WooCommerce payments, once you turn it on: both kinds of checkout, paying for an existing order, and saving a card
 * Password guessing through XML-RPC. Application passwords still work there
@@ -71,6 +71,9 @@ Some themes use their own form. Turn WooCommerce off under Settings, then Sentin
 Rename the plugin's folder to turn it off.
 
 == Changelog ==
+
+= 0.8.0 =
+* Protects Ninja Forms.
 
 = 0.7.0 =
 * Protects Fluent Forms and Forminator.

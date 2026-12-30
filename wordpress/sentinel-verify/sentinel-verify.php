@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Sentinel Verify
  * Description: Protects WordPress comment, login (including XML-RPC), registration and lost-password forms, Contact Form 7, WPForms, Fluent Forms, Forminator, and WooCommerce accounts and payments with Sentinel. Shortcode: [sentinel action="contact"].
- * Version: 0.7.0
+ * Version: 0.8.0
  * Requires at least: 6.0
  * Requires PHP: 7.4
  * Plugin URI: https://sentinelcaptcha.com/docs/wordpress
@@ -159,6 +159,26 @@ add_filter( 'forminator_custom_form_submit_errors', function ( $errors ) {
 // Otherwise it only says that something in the form is wrong.
 add_filter( 'forminator_custom_form_invalid_form_message', function ( $message ) { return is_wp_error( $GLOBALS['sentinel_verify_forminator']['said'] ) ? $GLOBALS['sentinel_verify_forminator']['said']->get_error_message() : $message; } );
 
+// Ninja Forms: draws its form in the browser and sends it packed into one, so the slider is put in once the button is there and its token goes along separately.
+add_action( 'ninja_forms_enqueue_scripts', function () {
+	static $done = false;
+	if ( $done || ! sentinel_verify_covers( 'ninjaforms' ) ) { return; }
+	$done = true;
+	sentinel_verify_widget( 'wp-contact' ); // only for its script
+	wp_add_inline_script( 'nf-front-end', '(function(o){var box={},ids={};function show(){if(!window.sentinel)return;document.querySelectorAll(".nf-form-cont").forEach(function(c){var m=/^nf-form-(\\w+)-cont$/.exec(c.id),b=c.querySelector(".submit-container"),k=m&&m[1];if(!k||!b||(box[k]&&box[k].isConnected))return;b=b.closest("nf-field")||b;var d=box[k]=document.createElement("div");d.style.margin="0 0 16px";b.parentNode.insertBefore(d,b);ids[k]=window.sentinel.render(d,o)})}'
+		. 'new MutationObserver(show).observe(document.documentElement,{childList:true,subtree:true});addEventListener("sentinel:ready",show);show();'
+		. 'jQuery.ajaxPrefilter(function(s){if(typeof s.data!=="string"||s.data.indexOf("action=nf_ajax_submit")<0)return;try{var k=String(JSON.parse(new URLSearchParams(s.data).get("formData")).id),t=ids[k]&&window.sentinel.getResponse(ids[k]);if(t)s.data+="&sentinel-response="+encodeURIComponent(t)}catch(e){}});'
+		// A page that was open for long gets a new code from WordPress first and sends again by itself. The slide isn't used up by then.
+		. 'jQuery(document).on("nfFormSubmitResponse",function(e,d){var x=d&&d.response&&d.response.errors;if(d&&ids[d.id]&&!(x&&x.nonce))window.sentinel.reset(ids[d.id])})'
+		. '})(' . wp_json_encode( array( 'sitekey' => sentinel_verify_option( 'site_key' ), 'action' => 'wp-contact', 'size' => 'flexible', 'fieldName' => false ) ) . ')' );
+} );
+add_filter( 'ninja_forms_submit_data', function ( $data ) {
+	if ( ! sentinel_verify_covers( 'ninjaforms' ) ) { return $data; }
+	$ok = sentinel_verify_check( 'wp-contact' );
+	if ( is_wp_error( $ok ) ) { wp_send_json( array( 'data' => (object) array(), 'errors' => array( 'form' => array( 'sentinel_failed' => esc_html( $ok->get_error_message() ) ) ), 'debug' => array() ) ); }
+	return $data;
+}, 1 );
+
 // WooCommerce: signing in, registering and lost password on the account page, and signing in at the checkout. Paying is further down.
 foreach ( array( 'woocommerce_login_form' => 'wp-login', 'woocommerce_register_form' => 'wp-register', 'woocommerce_lostpassword_form' => 'wp-lostpassword' ) as $sentinel_hook => $sentinel_action ) {
 	add_action( $sentinel_hook, function () use ( $sentinel_action ) { if ( sentinel_verify_covers( 'woocommerce' ) ) { echo sentinel_verify_widget( $sentinel_action ); } } ); // phpcs:ignore WordPress.Security.EscapeOutput
@@ -265,7 +285,7 @@ add_action( 'admin_init', function () {
 /** A switch that wasn't on the page changes nothing. */
 function sentinel_verify_switches( $in, $old ) {
 	$out = array();
-	foreach ( array( 'woocommerce' => 'on', 'checkout' => 'off', 'wpforms' => 'on', 'fluentform' => 'on', 'forminator' => 'on' ) as $key => $usual ) {
+	foreach ( array( 'woocommerce' => 'on', 'checkout' => 'off', 'wpforms' => 'on', 'fluentform' => 'on', 'forminator' => 'on', 'ninjaforms' => 'on' ) as $key => $usual ) {
 		$v = isset( $in[ $key ] ) ? $in[ $key ] : ( isset( $old[ $key ] ) ? $old[ $key ] : $usual );
 		$out[ $key ] = in_array( $v, array( 'on', 'off' ), true ) ? $v : $usual;
 	}
@@ -279,7 +299,7 @@ function sentinel_verify_page() {
 		<tr><th><label for="ss">Secret</label></th><td><input id="ss" type="password" autocomplete="off" class="regular-text" name="sentinel_verify[secret]" placeholder="<?php echo sentinel_verify_option( 'secret' ) ? 'Saved. Leave blank to keep it.' : ''; ?>"><p class="description">Or define SENTINEL_SECRET in wp-config.php.</p></td></tr>
 		<tr><th><label for="au">API URL</label></th><td><input id="au" type="url" pattern="https://.+" class="regular-text" name="sentinel_verify[api_url]" value="<?php echo esc_attr( sentinel_verify_option( 'api_url' ) ); ?>" placeholder="https://api.sentinelcaptcha.com"></td></tr>
 		<tr><th><label for="fm">If Sentinel is unreachable</label></th><td><select id="fm" name="sentinel_verify[fail_mode]"><option value="closed">Block the form</option><option value="open" <?php selected( sentinel_verify_option( 'fail_mode' ), 'open' ); ?>>Let the form through</option></select></td></tr>
-		<?php foreach ( array( 'woocommerce' => array( 'WooCommerce', class_exists( 'WooCommerce' ), __( 'Signing in, registering and lost password. Turn it off if your theme has its own sign-in form and the slider doesn’t show there.', 'sentinel-verify' ) ), 'checkout' => array( __( 'WooCommerce payments', 'sentinel-verify' ), class_exists( 'WooCommerce' ), __( 'Asks for a slide before each payment, against people who try stolen cards. After turning it on, buy something yourself with every way to pay you offer. Leave it off if you use express buttons such as Apple Pay, Google Pay or PayPal, because they may be refused.', 'sentinel-verify' ) ), 'wpforms' => array( 'WPForms', function_exists( 'wpforms' ), __( 'Every form.', 'sentinel-verify' ) ), 'fluentform' => array( 'Fluent Forms', defined( 'FLUENTFORM' ), __( 'Every form except conversational ones.', 'sentinel-verify' ) ), 'forminator' => array( 'Forminator', class_exists( 'Forminator' ), __( 'Every form. Polls and quizzes are left out.', 'sentinel-verify' ) ) ) as $sentinel_key => $sentinel_row ) { if ( ! $sentinel_row[1] ) { continue; } ?>
+		<?php foreach ( array( 'woocommerce' => array( 'WooCommerce', class_exists( 'WooCommerce' ), __( 'Signing in, registering and lost password. Turn it off if your theme has its own sign-in form and the slider doesn’t show there.', 'sentinel-verify' ) ), 'checkout' => array( __( 'WooCommerce payments', 'sentinel-verify' ), class_exists( 'WooCommerce' ), __( 'Asks for a slide before each payment, against people who try stolen cards. After turning it on, buy something yourself with every way to pay you offer. Leave it off if you use express buttons such as Apple Pay, Google Pay or PayPal, because they may be refused.', 'sentinel-verify' ) ), 'wpforms' => array( 'WPForms', function_exists( 'wpforms' ), __( 'Every form.', 'sentinel-verify' ) ), 'fluentform' => array( 'Fluent Forms', defined( 'FLUENTFORM' ), __( 'Every form except conversational ones.', 'sentinel-verify' ) ), 'forminator' => array( 'Forminator', class_exists( 'Forminator' ), __( 'Every form. Polls and quizzes are left out.', 'sentinel-verify' ) ), 'ninjaforms' => array( 'Ninja Forms', class_exists( 'Ninja_Forms' ), __( 'Every form.', 'sentinel-verify' ) ) ) as $sentinel_key => $sentinel_row ) { if ( ! $sentinel_row[1] ) { continue; } ?>
 		<tr><th><label for="<?php echo esc_attr( 'sentinel-' . $sentinel_key ); ?>"><?php echo esc_html( $sentinel_row[0] ); ?></label></th><td><select id="<?php echo esc_attr( 'sentinel-' . $sentinel_key ); ?>" name="sentinel_verify[<?php echo esc_attr( $sentinel_key ); ?>]"><option value="on"><?php esc_html_e( 'Protected', 'sentinel-verify' ); ?></option><option value="off" <?php selected( sentinel_verify_option( $sentinel_key, 'checkout' === $sentinel_key ? 'off' : 'on' ), 'off' ); ?>><?php esc_html_e( 'Not protected', 'sentinel-verify' ); ?></option></select><p class="description"><?php echo esc_html( $sentinel_row[2] ); ?></p></td></tr>
 		<?php } ?>
 	</table><?php submit_button(); ?></form></div>
