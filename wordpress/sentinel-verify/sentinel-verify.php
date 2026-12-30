@@ -1,8 +1,8 @@
 <?php
 /**
  * Plugin Name: Sentinel Verify
- * Description: Protects WordPress comment, login (including XML-RPC), registration and lost-password forms, Contact Form 7, WPForms, and WooCommerce accounts and payments with Sentinel. Shortcode: [sentinel action="contact"].
- * Version: 0.6.0
+ * Description: Protects WordPress comment, login (including XML-RPC), registration and lost-password forms, Contact Form 7, WPForms, Fluent Forms, Forminator, and WooCommerce accounts and payments with Sentinel. Shortcode: [sentinel action="contact"].
+ * Version: 0.7.0
  * Requires at least: 6.0
  * Requires PHP: 7.4
  * Plugin URI: https://sentinelcaptcha.com/docs/wordpress
@@ -28,7 +28,7 @@ function sentinel_verify_api() {
 }
 function sentinel_verify_ready() { return sentinel_verify_option( 'site_key' ) && sentinel_verify_option( 'secret' ); }
 
-/** WooCommerce and WPForms can each be left out, for a theme whose own form has no place for the slider. */
+/** WooCommerce and each form plugin can be left out, for a theme whose own form has no place for the slider. */
 function sentinel_verify_covers( $what ) { return sentinel_verify_ready() && 'off' !== sentinel_verify_option( $what, 'on' ); }
 
 function sentinel_verify_widget( $action ) {
@@ -121,6 +121,43 @@ add_filter( 'wpforms_process_initial_errors', function ( $errors, $form ) {
 	if ( is_wp_error( $ok ) ) { $errors[ $form['id'] ]['footer'] = esc_html( $ok->get_error_message() ); }
 	return $errors;
 }, 99, 2 );
+
+// Fluent Forms: sends its fields packed into one, so the token is unpacked here. Conversational forms have no page to put the slider on and are left out.
+function sentinel_verify_fluent( $form ) { return sentinel_verify_covers( 'fluentform' ) && ! ( isset( $form->id ) && is_callable( array( 'FluentForm\App\Helpers\Helper', 'isConversionForm' ) ) && FluentForm\App\Helpers\Helper::isConversionForm( $form->id ) ); }
+foreach ( array( 'fluentform/render_item_submit_button', 'fluentform/render_item_step_end' ) as $sentinel_hook ) {
+	add_action( $sentinel_hook, function ( $item, $form ) {
+		if ( ! sentinel_verify_fluent( $form ) ) { return; }
+		echo sentinel_verify_widget( 'wp-contact' ); // phpcs:ignore WordPress.Security.EscapeOutput
+		wp_add_inline_script( 'sentinel-widget', "window.jQuery&&jQuery(document).on('fluentform_submission_failed',function(e,d){var x=d&&d.response,j=x&&(x.responseJSON||x),r=j&&j.errors;if(r&&typeof r==='object'&&!r.sentinel_failed)return;var f=d&&d.form&&(d.form[0]||d.form)||e.target,s=f.querySelector&&f.querySelector('.sentinel');if(s&&window.sentinel)window.sentinel.reset(s.dataset.sentinelId)})" );
+	}, 5, 2 );
+}
+add_filter( 'fluentform/validation_errors', function ( $errors, $data, $form ) {
+	if ( ! empty( $errors ) || ! sentinel_verify_fluent( $form ) ) { return $errors; }
+	$sent = array();
+	// phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput -- only the token is used, and it's cleaned below.
+	if ( isset( $_POST['data'] ) && is_string( $_POST['data'] ) ) { parse_str( wp_unslash( $_POST['data'] ), $sent ); }
+	$ok = sentinel_verify_check( 'wp-contact', isset( $sent['sentinel-response'] ) && is_string( $sent['sentinel-response'] ) ? sanitize_text_field( $sent['sentinel-response'] ) : '' );
+	return is_wp_error( $ok ) ? array( 'sentinel_failed' => array( $ok->get_error_message() ) ) : $errors;
+}, 99, 3 );
+
+// Forminator: its forms, not its polls and quizzes. It can ask for errors more than once in a request, and a token works once, so the answer is kept.
+$GLOBALS['sentinel_verify_forminator'] = array( 'type' => '', 'said' => null );
+add_action( 'forminator_before_form_render', function ( $id, $type ) { $GLOBALS['sentinel_verify_forminator']['type'] = $type; }, 10, 2 );
+add_filter( 'forminator_render_button_markup', function ( $html ) {
+	if ( 'custom-form' !== $GLOBALS['sentinel_verify_forminator']['type'] || ! sentinel_verify_covers( 'forminator' ) ) { return $html; }
+	$w = sentinel_verify_widget( 'wp-contact' );
+	wp_add_inline_script( 'sentinel-widget', "window.jQuery&&jQuery(document).on('forminator:form:submit:failed',function(e){var s=e.target.querySelector&&e.target.querySelector('.sentinel');if(s&&window.sentinel)window.sentinel.reset(s.dataset.sentinelId)})" );
+	return $w . $html;
+} );
+add_filter( 'forminator_custom_form_submit_errors', function ( $errors ) {
+	if ( ! empty( $errors ) || ! sentinel_verify_covers( 'forminator' ) ) { return $errors; }
+	if ( null === $GLOBALS['sentinel_verify_forminator']['said'] ) { $GLOBALS['sentinel_verify_forminator']['said'] = sentinel_verify_check( 'wp-contact' ); }
+	$ok = $GLOBALS['sentinel_verify_forminator']['said'];
+	return is_wp_error( $ok ) ? array( array( 'sentinel_failed' => $ok->get_error_message() ) ) : $errors;
+}, 99 );
+
+// Otherwise it only says that something in the form is wrong.
+add_filter( 'forminator_custom_form_invalid_form_message', function ( $message ) { return is_wp_error( $GLOBALS['sentinel_verify_forminator']['said'] ) ? $GLOBALS['sentinel_verify_forminator']['said']->get_error_message() : $message; } );
 
 // WooCommerce: signing in, registering and lost password on the account page, and signing in at the checkout. Paying is further down.
 foreach ( array( 'woocommerce_login_form' => 'wp-login', 'woocommerce_register_form' => 'wp-register', 'woocommerce_lostpassword_form' => 'wp-lostpassword' ) as $sentinel_hook => $sentinel_action ) {
@@ -222,13 +259,18 @@ add_action( 'admin_init', function () {
 			'secret'    => ! empty( $in['secret'] ) ? sanitize_text_field( $in['secret'] ) : ( $old['secret'] ?? '' ),
 			'api_url'   => esc_url_raw( $url, array( 'https' ) ),
 			'fail_mode' => 'open' === ( $in['fail_mode'] ?? '' ) ? 'open' : 'closed',
-			// A box that wasn't on the page changes nothing.
-			'woocommerce' => isset( $in['woocommerce'] ) ? ( 'off' === $in['woocommerce'] ? 'off' : 'on' ) : ( $old['woocommerce'] ?? 'on' ),
-			'checkout'    => isset( $in['checkout'] ) ? ( 'on' === $in['checkout'] ? 'on' : 'off' ) : ( $old['checkout'] ?? 'off' ),
-			'wpforms'     => isset( $in['wpforms'] ) ? ( 'off' === $in['wpforms'] ? 'off' : 'on' ) : ( $old['wpforms'] ?? 'on' ),
-		);
+		) + sentinel_verify_switches( $in, $old );
 	} ) );
 } );
+/** A switch that wasn't on the page changes nothing. */
+function sentinel_verify_switches( $in, $old ) {
+	$out = array();
+	foreach ( array( 'woocommerce' => 'on', 'checkout' => 'off', 'wpforms' => 'on', 'fluentform' => 'on', 'forminator' => 'on' ) as $key => $usual ) {
+		$v = isset( $in[ $key ] ) ? $in[ $key ] : ( isset( $old[ $key ] ) ? $old[ $key ] : $usual );
+		$out[ $key ] = in_array( $v, array( 'on', 'off' ), true ) ? $v : $usual;
+	}
+	return $out;
+}
 function sentinel_verify_page() {
 	if ( ! current_user_can( 'manage_options' ) ) { return; } ?>
 	<div class="wrap"><h1>Sentinel</h1><form method="post" action="options.php"><?php settings_fields( 'sentinel_verify' ); ?>
@@ -237,7 +279,7 @@ function sentinel_verify_page() {
 		<tr><th><label for="ss">Secret</label></th><td><input id="ss" type="password" autocomplete="off" class="regular-text" name="sentinel_verify[secret]" placeholder="<?php echo sentinel_verify_option( 'secret' ) ? 'Saved. Leave blank to keep it.' : ''; ?>"><p class="description">Or define SENTINEL_SECRET in wp-config.php.</p></td></tr>
 		<tr><th><label for="au">API URL</label></th><td><input id="au" type="url" pattern="https://.+" class="regular-text" name="sentinel_verify[api_url]" value="<?php echo esc_attr( sentinel_verify_option( 'api_url' ) ); ?>" placeholder="https://api.sentinelcaptcha.com"></td></tr>
 		<tr><th><label for="fm">If Sentinel is unreachable</label></th><td><select id="fm" name="sentinel_verify[fail_mode]"><option value="closed">Block the form</option><option value="open" <?php selected( sentinel_verify_option( 'fail_mode' ), 'open' ); ?>>Let the form through</option></select></td></tr>
-		<?php foreach ( array( 'woocommerce' => array( 'WooCommerce', class_exists( 'WooCommerce' ), __( 'Signing in, registering and lost password. Turn it off if your theme has its own sign-in form and the slider doesn’t show there.', 'sentinel-verify' ) ), 'checkout' => array( __( 'WooCommerce payments', 'sentinel-verify' ), class_exists( 'WooCommerce' ), __( 'Asks for a slide before each payment, against people who try stolen cards. After turning it on, buy something yourself with every way to pay you offer. Leave it off if you use express buttons such as Apple Pay, Google Pay or PayPal, because they may be refused.', 'sentinel-verify' ) ), 'wpforms' => array( 'WPForms', function_exists( 'wpforms' ), __( 'Every form.', 'sentinel-verify' ) ) ) as $sentinel_key => $sentinel_row ) { if ( ! $sentinel_row[1] ) { continue; } ?>
+		<?php foreach ( array( 'woocommerce' => array( 'WooCommerce', class_exists( 'WooCommerce' ), __( 'Signing in, registering and lost password. Turn it off if your theme has its own sign-in form and the slider doesn’t show there.', 'sentinel-verify' ) ), 'checkout' => array( __( 'WooCommerce payments', 'sentinel-verify' ), class_exists( 'WooCommerce' ), __( 'Asks for a slide before each payment, against people who try stolen cards. After turning it on, buy something yourself with every way to pay you offer. Leave it off if you use express buttons such as Apple Pay, Google Pay or PayPal, because they may be refused.', 'sentinel-verify' ) ), 'wpforms' => array( 'WPForms', function_exists( 'wpforms' ), __( 'Every form.', 'sentinel-verify' ) ), 'fluentform' => array( 'Fluent Forms', defined( 'FLUENTFORM' ), __( 'Every form except conversational ones.', 'sentinel-verify' ) ), 'forminator' => array( 'Forminator', class_exists( 'Forminator' ), __( 'Every form. Polls and quizzes are left out.', 'sentinel-verify' ) ) ) as $sentinel_key => $sentinel_row ) { if ( ! $sentinel_row[1] ) { continue; } ?>
 		<tr><th><label for="<?php echo esc_attr( 'sentinel-' . $sentinel_key ); ?>"><?php echo esc_html( $sentinel_row[0] ); ?></label></th><td><select id="<?php echo esc_attr( 'sentinel-' . $sentinel_key ); ?>" name="sentinel_verify[<?php echo esc_attr( $sentinel_key ); ?>]"><option value="on"><?php esc_html_e( 'Protected', 'sentinel-verify' ); ?></option><option value="off" <?php selected( sentinel_verify_option( $sentinel_key, 'checkout' === $sentinel_key ? 'off' : 'on' ), 'off' ); ?>><?php esc_html_e( 'Not protected', 'sentinel-verify' ); ?></option></select><p class="description"><?php echo esc_html( $sentinel_row[2] ); ?></p></td></tr>
 		<?php } ?>
 	</table><?php submit_button(); ?></form></div>
