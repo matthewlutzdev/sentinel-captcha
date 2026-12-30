@@ -19,15 +19,28 @@ Stop spam comments, fake registrations and password guessing on a WordPress site
 | Contact Form 7 | Yes, every form |
 | WPForms | Yes, every form. Tested with the free version |
 | WooCommerce sign-in, registration and lost password | Yes, including sign-in at the checkout |
-| WooCommerce checkout itself, Gravity Forms, Elementor Forms | Not yet |
+| WooCommerce payments | Once you turn it on. See below |
+| Gravity Forms, Elementor Forms | Not yet |
 
-Each of the two can be turned off under **Settings** → **Sentinel**. Do that for WooCommerce if your theme has its own sign-in form and the slider doesn't show there, because customers couldn't sign in otherwise.
+WPForms and WooCommerce accounts can each be turned off under **Settings** → **Sentinel**. Do that for WooCommerce if your theme has its own sign-in form and the slider doesn't show there, because customers couldn't sign in otherwise.
 
-**On WooCommerce, update to version 0.5.0.** Older versions didn't check the shop's own sign-in form, and refused its lost password form because the slider was missing there.
+**On WooCommerce, update to version 0.5.0 or newer.** Older versions didn't check the shop's own sign-in form, and refused its lost password form because the slider was missing there.
 
 `[sentinel action="contact"]` shows the slider in any other form. It only protects that form if the code that handles it also calls `sentinel_verify_check( 'contact' )`.
 
 **It starts once both keys are saved.** Until then every form goes through as before, and a red message on your admin pages says so.
+
+## Stop people from trying stolen cards in your shop
+
+Open **Settings** → **Sentinel** and set **WooCommerce payments** to **Protected**. Each payment then needs its own slide, so trying a hundred cards takes a hundred slides. It covers the classic checkout and the checkout block, the API behind them, paying for an existing order, and saving a card.
+
+It's off at first, because a checkout is the last place for a surprise:
+
+1. Turn it on and buy something yourself, once with each way to pay you offer.
+2. **Leave it off if you use express buttons** such as Apple Pay, Google Pay or PayPal. We haven't tested them, and they may be refused.
+3. WooCommerce's new checkout for AI shopping agents isn't covered.
+
+[More about card testing](https://sentinelcaptcha.com/guides/stop-card-testing).
 
 ## If you use the WordPress app or another program
 

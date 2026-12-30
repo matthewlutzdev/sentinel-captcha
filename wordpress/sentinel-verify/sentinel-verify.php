@@ -1,8 +1,8 @@
 <?php
 /**
  * Plugin Name: Sentinel Verify
- * Description: Protects WordPress comment, login (including XML-RPC), registration and lost-password forms, Contact Form 7, WPForms, and WooCommerce accounts with Sentinel. Shortcode: [sentinel action="contact"].
- * Version: 0.5.0
+ * Description: Protects WordPress comment, login (including XML-RPC), registration and lost-password forms, Contact Form 7, WPForms, and WooCommerce accounts and payments with Sentinel. Shortcode: [sentinel action="contact"].
+ * Version: 0.6.0
  * Requires at least: 6.0
  * Requires PHP: 7.4
  * Plugin URI: https://sentinelcaptcha.com/docs/wordpress
@@ -37,11 +37,11 @@ function sentinel_verify_widget( $action ) {
 	return '<div class="sentinel" style="margin:0 0 16px" data-size="flexible" data-sitekey="' . esc_attr( sentinel_verify_option( 'site_key' ) ) . '" data-action="' . esc_attr( $action ) . '"></div>';
 }
 /** @return true|WP_Error */
-function sentinel_verify_check( $action ) {
+function sentinel_verify_check( $action, $token = null ) {
 	if ( ! sentinel_verify_ready() ) { return true; }
 	$denied = new WP_Error( 'sentinel_failed', __( 'Please complete the verification and try again.', 'sentinel-verify' ) );
 	// phpcs:ignore WordPress.Security.NonceVerification.Missing -- the token is itself single-use and verified remotely.
-	$token = isset( $_POST['sentinel-response'] ) ? sanitize_text_field( wp_unslash( $_POST['sentinel-response'] ) ) : '';
+	if ( null === $token ) { $token = isset( $_POST['sentinel-response'] ) && is_string( $_POST['sentinel-response'] ) ? sanitize_text_field( wp_unslash( $_POST['sentinel-response'] ) ) : ''; }
 	if ( '' === $token ) { return $denied; }
 	$res = wp_remote_post( sentinel_verify_api() . '/v1/siteverify', array(
 		'timeout' => 5,
@@ -122,7 +122,7 @@ add_filter( 'wpforms_process_initial_errors', function ( $errors, $form ) {
 	return $errors;
 }, 99, 2 );
 
-// WooCommerce: signing in, registering and lost password on the account page, and signing in at the checkout. Paying itself is not covered.
+// WooCommerce: signing in, registering and lost password on the account page, and signing in at the checkout. Paying is further down.
 foreach ( array( 'woocommerce_login_form' => 'wp-login', 'woocommerce_register_form' => 'wp-register', 'woocommerce_lostpassword_form' => 'wp-lostpassword' ) as $sentinel_hook => $sentinel_action ) {
 	add_action( $sentinel_hook, function () use ( $sentinel_action ) { if ( sentinel_verify_covers( 'woocommerce' ) ) { echo sentinel_verify_widget( $sentinel_action ); } } ); // phpcs:ignore WordPress.Security.EscapeOutput
 }
@@ -135,6 +135,63 @@ function sentinel_verify_woo( $errors, $action ) {
 }
 add_filter( 'woocommerce_process_login_errors', function ( $errors ) { return sentinel_verify_woo( $errors, 'wp-login' ); }, 99 );
 add_filter( 'woocommerce_process_registration_errors', function ( $errors ) { return sentinel_verify_woo( $errors, 'wp-register' ); }, 99 );
+
+// WooCommerce payments, off until the owner turns them on. Stolen cards are tried wherever a payment starts, so all of these ask:
+// both kinds of checkout, paying for an existing order, and saving a card. Each try with a card needs a new slide.
+function sentinel_verify_pays() { return sentinel_verify_ready() && 'on' === sentinel_verify_option( 'checkout', 'off' ); }
+function sentinel_verify_pay_box() { if ( sentinel_verify_pays() ) { echo sentinel_verify_widget( 'wp-checkout' ); } } // phpcs:ignore WordPress.Security.EscapeOutput
+// Between the order and the payment box: both of those are replaced while someone types their address, and this isn't.
+add_action( 'woocommerce_checkout_order_review', function () {
+	if ( ! sentinel_verify_pays() ) { return; }
+	sentinel_verify_pay_box();
+	wp_add_inline_script( 'sentinel-widget', "window.jQuery&&jQuery(document.body).on('checkout_error',function(){var s=document.querySelector('form.checkout .sentinel');if(s&&window.sentinel)window.sentinel.reset(s.dataset.sentinelId)})" );
+}, 15 );
+add_action( 'woocommerce_pay_order_before_submit', 'sentinel_verify_pay_box' );
+add_action( 'woocommerce_add_payment_method_form_bottom', 'sentinel_verify_pay_box' );
+// Asked last, and only when the rest is right, because a token works once.
+add_action( 'woocommerce_after_checkout_validation', function ( $data, $errors ) {
+	if ( ! sentinel_verify_pays() || $errors->has_errors() || wc_notice_count( 'error' ) ) { return; }
+	$ok = sentinel_verify_check( 'wp-checkout' );
+	if ( is_wp_error( $ok ) ) { $errors->add( 'sentinel_failed', $ok->get_error_message() ); }
+}, 999, 2 );
+add_action( 'woocommerce_before_pay_action', function () {
+	if ( ! sentinel_verify_pays() ) { return; }
+	$ok = sentinel_verify_check( 'wp-checkout' );
+	if ( is_wp_error( $ok ) ) { wc_add_notice( $ok->get_error_message(), 'error' ); wp_safe_redirect( wc_get_raw_referer() ? wc_get_raw_referer() : wc_get_checkout_url() ); exit; }
+}, 1 );
+add_filter( 'woocommerce_add_payment_method_form_is_valid', function ( $valid ) {
+	if ( ! $valid || ! sentinel_verify_pays() ) { return $valid; }
+	$ok = sentinel_verify_check( 'wp-checkout' );
+	if ( is_wp_error( $ok ) ) { wc_add_notice( $ok->get_error_message(), 'error' ); return false; }
+	return true;
+}, 99 );
+// The checkout block pays through WooCommerce's own API. Programs call that directly, so it's checked there, in a batch too.
+// WooCommerce drops fields it doesn't know, so it has to hear about ours first.
+add_action( 'woocommerce_blocks_loaded', function () {
+	if ( ! function_exists( 'woocommerce_store_api_register_endpoint_data' ) ) { return; }
+	woocommerce_store_api_register_endpoint_data( array(
+		'endpoint'        => 'checkout',
+		'namespace'       => 'sentinel-verify',
+		'schema_callback' => function () { return array( 'token' => array( 'description' => 'The result of the slider.', 'type' => 'string', 'context' => array(), 'default' => '' ) ); },
+		'schema_type'     => ARRAY_A,
+	) );
+} );
+add_filter( 'rest_request_before_callbacks', function ( $response, $handler, $request ) {
+	if ( is_wp_error( $response ) || 'POST' !== $request->get_method() || ! preg_match( '#^/wc/store(/v\d+)?/checkout(/|$)#i', $request->get_route() ) || ! sentinel_verify_pays() ) { return $response; }
+	$ext = $request->get_param( 'extensions' ); $token = is_array( $ext ) && isset( $ext['sentinel-verify']['token'] ) && is_string( $ext['sentinel-verify']['token'] ) ? sanitize_text_field( $ext['sentinel-verify']['token'] ) : '';
+	$ok = sentinel_verify_check( 'wp-checkout', $token );
+	return is_wp_error( $ok ) ? new WP_Error( 'sentinel_failed', $ok->get_error_message(), array( 'status' => 403 ) ) : $response;
+}, 10, 3 );
+add_filter( 'render_block_woocommerce/checkout', function ( $html ) {
+	if ( ! sentinel_verify_pays() || ( function_exists( 'is_order_received_page' ) && is_order_received_page() ) ) { return $html; }
+	sentinel_verify_widget( 'wp-checkout' ); // only for its script: the block builds its own page, so the slider is put in once that's there
+	wp_add_inline_script( 'sentinel-widget', '(function(o){var id,box;function put(t){var d=window.wp&&wp.data&&wp.data.dispatch("wc/store/checkout"),f=d&&(d.setExtensionData||d.__internalSetExtensionData);if(f)f("sentinel-verify",{token:t})}'
+		. 'o.callback=put;o.expiredCallback=function(){put("")};o.fieldName=false;function show(){var at=document.querySelector(".wc-block-checkout__actions");if(!at||!window.sentinel||(box&&box.isConnected))return;box=document.createElement("div");box.style.margin="0 0 16px";at.parentNode.insertBefore(box,at);put("");id=window.sentinel.render(box,o)}'
+		. 'new MutationObserver(show).observe(document.documentElement,{childList:true,subtree:true});addEventListener("sentinel:ready",show);show();'
+		. 'var was=false;if(window.wp&&wp.data)wp.data.subscribe(function(){var s=wp.data.select("wc/store/checkout");if(!s)return;var now=s.isProcessing()||s.isBeforeProcessing()||s.isAfterProcessing();var over=was&&!now;was=now;if(over&&!s.isComplete()&&id){put("");window.sentinel.reset(id)}})'
+		. '})(' . wp_json_encode( array( 'sitekey' => sentinel_verify_option( 'site_key' ), 'action' => 'wp-checkout', 'size' => 'flexible' ) ) . ')' );
+	return $html;
+} );
 
 // Without both keys nothing is checked, so say so on every admin page until it's fixed.
 add_action( 'admin_notices', function () {
@@ -167,6 +224,7 @@ add_action( 'admin_init', function () {
 			'fail_mode' => 'open' === ( $in['fail_mode'] ?? '' ) ? 'open' : 'closed',
 			// A box that wasn't on the page changes nothing.
 			'woocommerce' => isset( $in['woocommerce'] ) ? ( 'off' === $in['woocommerce'] ? 'off' : 'on' ) : ( $old['woocommerce'] ?? 'on' ),
+			'checkout'    => isset( $in['checkout'] ) ? ( 'on' === $in['checkout'] ? 'on' : 'off' ) : ( $old['checkout'] ?? 'off' ),
 			'wpforms'     => isset( $in['wpforms'] ) ? ( 'off' === $in['wpforms'] ? 'off' : 'on' ) : ( $old['wpforms'] ?? 'on' ),
 		);
 	} ) );
@@ -179,8 +237,8 @@ function sentinel_verify_page() {
 		<tr><th><label for="ss">Secret</label></th><td><input id="ss" type="password" autocomplete="off" class="regular-text" name="sentinel_verify[secret]" placeholder="<?php echo sentinel_verify_option( 'secret' ) ? 'Saved. Leave blank to keep it.' : ''; ?>"><p class="description">Or define SENTINEL_SECRET in wp-config.php.</p></td></tr>
 		<tr><th><label for="au">API URL</label></th><td><input id="au" type="url" pattern="https://.+" class="regular-text" name="sentinel_verify[api_url]" value="<?php echo esc_attr( sentinel_verify_option( 'api_url' ) ); ?>" placeholder="https://api.sentinelcaptcha.com"></td></tr>
 		<tr><th><label for="fm">If Sentinel is unreachable</label></th><td><select id="fm" name="sentinel_verify[fail_mode]"><option value="closed">Block the form</option><option value="open" <?php selected( sentinel_verify_option( 'fail_mode' ), 'open' ); ?>>Let the form through</option></select></td></tr>
-		<?php foreach ( array( 'woocommerce' => array( 'WooCommerce', class_exists( 'WooCommerce' ), __( 'Signing in, registering and lost password. Turn it off if your theme has its own sign-in form and the slider doesn’t show there.', 'sentinel-verify' ) ), 'wpforms' => array( 'WPForms', function_exists( 'wpforms' ), __( 'Every form.', 'sentinel-verify' ) ) ) as $sentinel_key => $sentinel_row ) { if ( ! $sentinel_row[1] ) { continue; } ?>
-		<tr><th><label for="<?php echo esc_attr( 'sentinel-' . $sentinel_key ); ?>"><?php echo esc_html( $sentinel_row[0] ); ?></label></th><td><select id="<?php echo esc_attr( 'sentinel-' . $sentinel_key ); ?>" name="sentinel_verify[<?php echo esc_attr( $sentinel_key ); ?>]"><option value="on"><?php esc_html_e( 'Protected', 'sentinel-verify' ); ?></option><option value="off" <?php selected( sentinel_verify_option( $sentinel_key, 'on' ), 'off' ); ?>><?php esc_html_e( 'Not protected', 'sentinel-verify' ); ?></option></select><p class="description"><?php echo esc_html( $sentinel_row[2] ); ?></p></td></tr>
+		<?php foreach ( array( 'woocommerce' => array( 'WooCommerce', class_exists( 'WooCommerce' ), __( 'Signing in, registering and lost password. Turn it off if your theme has its own sign-in form and the slider doesn’t show there.', 'sentinel-verify' ) ), 'checkout' => array( __( 'WooCommerce payments', 'sentinel-verify' ), class_exists( 'WooCommerce' ), __( 'Asks for a slide before each payment, against people who try stolen cards. After turning it on, buy something yourself with every way to pay you offer. Leave it off if you use express buttons such as Apple Pay, Google Pay or PayPal, because they may be refused.', 'sentinel-verify' ) ), 'wpforms' => array( 'WPForms', function_exists( 'wpforms' ), __( 'Every form.', 'sentinel-verify' ) ) ) as $sentinel_key => $sentinel_row ) { if ( ! $sentinel_row[1] ) { continue; } ?>
+		<tr><th><label for="<?php echo esc_attr( 'sentinel-' . $sentinel_key ); ?>"><?php echo esc_html( $sentinel_row[0] ); ?></label></th><td><select id="<?php echo esc_attr( 'sentinel-' . $sentinel_key ); ?>" name="sentinel_verify[<?php echo esc_attr( $sentinel_key ); ?>]"><option value="on"><?php esc_html_e( 'Protected', 'sentinel-verify' ); ?></option><option value="off" <?php selected( sentinel_verify_option( $sentinel_key, 'checkout' === $sentinel_key ? 'off' : 'on' ), 'off' ); ?>><?php esc_html_e( 'Not protected', 'sentinel-verify' ); ?></option></select><p class="description"><?php echo esc_html( $sentinel_row[2] ); ?></p></td></tr>
 		<?php } ?>
 	</table><?php submit_button(); ?></form></div>
 <?php }

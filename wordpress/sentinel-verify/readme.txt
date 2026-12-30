@@ -4,7 +4,7 @@ Tags: captcha, spam, woocommerce, wpforms, contact form 7
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.5.0
+Stable tag: 0.6.0
 License: MIT
 License URI: https://opensource.org/license/mit
 
@@ -19,7 +19,8 @@ It protects:
 * Sign-in, registration and lost password
 * Comments
 * Every Contact Form 7 and WPForms form
-* WooCommerce sign-in, registration and lost password. Paying at the checkout is not covered
+* WooCommerce sign-in, registration and lost password
+* WooCommerce payments, once you turn it on: both kinds of checkout, paying for an existing order, and saving a card
 * Password guessing through XML-RPC. Application passwords still work there
 
 `[sentinel action="contact"]` shows the slider in another form. It only protects that form if the code that handles it also calls `sentinel_verify_check( 'contact' )`.
@@ -57,6 +58,10 @@ Yes. Define `SENTINEL_SITE_KEY` and `SENTINEL_SECRET` in `wp-config.php`.
 
 You choose under Settings, then Sentinel: hold the form back, which is the default, or let it through.
 
+= Someone tries stolen cards in my shop =
+
+Open Settings, then Sentinel, and turn on WooCommerce payments. Each try then needs a new slide. Buy something yourself afterwards with every way to pay you offer. Leave it off if you use express buttons such as Apple Pay, Google Pay or PayPal: they haven't been tested and may be refused.
+
 = The slider doesn't show on my shop's sign-in form =
 
 Some themes use their own form. Turn WooCommerce off under Settings, then Sentinel, so your customers can sign in.
@@ -66,6 +71,9 @@ Some themes use their own form. Turn WooCommerce off under Settings, then Sentin
 Rename the plugin's folder to turn it off.
 
 == Changelog ==
+
+= 0.6.0 =
+* Can ask for a slide before WooCommerce payments, against people who try stolen cards. Off until you turn it on.
 
 = 0.5.0 =
 * Protects WPForms, and signing in, registering and lost password in WooCommerce.
